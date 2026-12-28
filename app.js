@@ -672,31 +672,40 @@
       });
     }
 
-    // Track pointer smoothly across desktop, and scroll position on touch/mobile
-    let actorW = trekkerActor.offsetWidth || 138;
+    // Free-roaming 2D tracking across the entire viewport (X and Y!)
+    let actorW = trekkerActor.offsetWidth || 98;
+    let actorH = trekkerActor.offsetHeight || 124;
     let currentX = Math.max(24, Math.min(window.innerWidth * 0.14, window.innerWidth - actorW - 122));
+    let currentY = Math.max(90, window.innerHeight - actorH - 34);
     let targetX = currentX;
+    let targetY = currentY;
     let pointerX = currentX + 180;
-    let pointerY = window.innerHeight * 0.5;
+    let pointerY = currentY + 40;
     let facingLeft = false;
     let walkTimeout = null;
     let hasPointer = false;
 
-    const clampX = (x) => Math.max(16, Math.min(window.innerWidth - actorW - 118, x));
+    const clampX = (x) => Math.max(16, Math.min(window.innerWidth - actorW - 22, x));
+    const clampY = (y) => Math.max(82, Math.min(window.innerHeight - actorH - 26, y));
 
     window.addEventListener('resize', () => {
-      actorW = trekkerActor.offsetWidth || 138;
+      actorW = trekkerActor.offsetWidth || 98;
+      actorH = trekkerActor.offsetHeight || 124;
       currentX = clampX(currentX);
+      currentY = clampY(currentY);
       targetX = clampX(targetX);
+      targetY = clampY(targetY);
     }, { passive: true });
 
     window.addEventListener('pointermove', (e) => {
       hasPointer = true;
       pointerX = e.clientX;
       pointerY = e.clientY;
-      // Trail slightly behind cursor horizontally so he walks beside the pointer
-      const offset = e.clientX > currentX + actorW / 2 ? -72 : 72;
-      targetX = clampX(e.clientX - actorW / 2 + offset);
+      // Trail comfortably beside the cursor so he roams the whole page without blocking clicks
+      const offsetX = e.clientX > currentX + actorW / 2 ? -86 : 86;
+      const offsetY = 18;
+      targetX = clampX(e.clientX - actorW / 2 + offsetX);
+      targetY = clampY(e.clientY - actorH * 0.45 + offsetY);
     }, { passive: true });
 
     // Switch story action mode as user scrolls + fast-scroll sprint detection
@@ -704,41 +713,45 @@
     let lastScrollT = performance.now();
     let sprintTimer = null;
     let lastPrintX = currentX;
+    let lastPrintY = currentY;
     let lastPrintTime = 0;
     const footprintsLayer = document.getElementById('footprints-layer');
 
-    const spawnMark = (x, type = 'print') => {
+    const spawnMark = (x, y, type = 'print') => {
       if (!footprintsLayer || prefersReducedMotion || trekkerLayer.classList.contains('is-hidden')) return;
       if (footprintsLayer.childElementCount > 24) footprintsLayer.firstElementChild?.remove();
       const el = document.createElement('span');
       el.className = `footprint${type === 'tire' ? ' tire-track' : type === 'dust' ? ' dust-puff' : ''}`;
       el.style.left = `${x.toFixed(1)}px`;
+      el.style.top = `${y.toFixed(1)}px`;
       footprintsLayer.appendChild(el);
       setTimeout(() => el.remove(), type === 'dust' ? 700 : 1850);
     };
 
     window.addEventListener('scroll', () => {
       const now = performance.now();
-      const dy = Math.abs(window.scrollY - lastScrollY);
+      const dyScroll = Math.abs(window.scrollY - lastScrollY);
       const dt = Math.max(16, now - lastScrollT);
-      const scrollSpeed = dy / dt; // px per ms
+      const scrollSpeed = dyScroll / dt; // px per ms
       lastScrollY = window.scrollY;
       lastScrollT = now;
 
       if (scrollSpeed > 1.4 && !prefersReducedMotion) {
         trekkerActor.classList.add('is-sprinting');
-        spawnMark(currentX + actorW * (facingLeft ? 0.68 : 0.3), 'dust');
+        spawnMark(currentX + actorW * (facingLeft ? 0.68 : 0.3), currentY + actorH - 12, 'dust');
         clearTimeout(sprintTimer);
         sprintTimer = setTimeout(() => trekkerActor.classList.remove('is-sprinting'), 280);
       }
 
       detectSection(false);
       if (hasPointer && window.matchMedia('(pointer: fine)').matches) return;
+      // On touch/mobile without pointer, meander across a gentle diagonal path as you scroll
       const docH = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docH > 0 ? window.scrollY / docH : 0;
-      targetX = clampX(pct * (window.innerWidth - actorW - 118));
+      targetX = clampX(pct * (window.innerWidth - actorW - 44));
+      targetY = clampY(window.innerHeight - actorH - 28 - Math.sin(pct * Math.PI) * (window.innerHeight * 0.28));
       pointerX = targetX + (pct > 0.5 ? -80 : 180);
-      pointerY = window.innerHeight * 0.55;
+      pointerY = targetY + 40;
     }, { passive: true });
 
     // Initialize current section right away
@@ -748,13 +761,16 @@
       const tickTrekker = () => {
         if (!trekkerLayer.classList.contains('is-hidden')) {
           const dx = targetX - currentX;
+          const dy = targetY - currentY;
+          const dist = Math.hypot(dx, dy);
           const isSprinting = trekkerActor.classList.contains('is-sprinting');
           const mode = trekkerActor.getAttribute('data-mode');
-          const speed = mode === 'bike' ? 0.088 : isSprinting ? 0.085 : 0.055;
+          const speed = mode === 'bike' ? 0.082 : isSprinting ? 0.08 : 0.048;
           currentX += dx * speed;
+          currentY += dy * speed;
 
-          const moving = Math.abs(dx) > 2.2;
-          trekkerActor.style.transform = `translate3d(${currentX.toFixed(1)}px, 0, 0)`;
+          const moving = dist > 2.8;
+          trekkerActor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
 
           if (moving) {
             trekkerActor.classList.add('is-walking');
@@ -762,16 +778,18 @@
             walkTimeout = setTimeout(() => trekkerActor.classList.remove('is-walking'), 120);
 
             const now = performance.now();
-            if (mode !== 'camp' && Math.abs(currentX - lastPrintX) > (mode === 'bike' ? 24 : 30) && now - lastPrintTime > 120) {
-              spawnMark(currentX + actorW * 0.5, mode === 'bike' ? 'tire' : 'print');
+            const markDist = Math.hypot(currentX - lastPrintX, currentY - lastPrintY);
+            if (mode !== 'camp' && markDist > (mode === 'bike' ? 24 : 30) && now - lastPrintTime > 120) {
+              spawnMark(currentX + actorW * 0.5, currentY + actorH - 10, mode === 'bike' ? 'tire' : 'print');
               lastPrintX = currentX;
+              lastPrintY = currentY;
               lastPrintTime = now;
             }
           }
 
           // Face toward the mouse pointer smoothly
           const centerX = currentX + actorW / 2;
-          const headCenterY = window.innerHeight - actorW * 0.88;
+          const headCenterY = currentY + actorH * 0.26;
           const lookDx = pointerX - centerX;
           const lookDy = pointerY - headCenterY;
 
@@ -782,36 +800,36 @@
 
           // Angle head & headlamp beam toward cursor (keep head calm in map mode)
           const rawAngle = Math.atan2(lookDy, Math.abs(lookDx) + 24) * (180 / Math.PI);
-          const clampedBeam = Math.max(-42, Math.min(22, rawAngle));
-          const clampedHead = Math.max(-12, Math.min(9, rawAngle * 0.3));
+          const clampedBeam = Math.max(-42, Math.min(34, rawAngle));
+          const clampedHead = Math.max(-14, Math.min(12, rawAngle * 0.3));
 
           if (trekkerHead && trekkerActor.getAttribute('data-mode') !== 'map') {
             trekkerHead.style.transform = `rotate(${clampedHead.toFixed(1)}deg)`;
           }
           if (trekkerBeam) {
             const beamAngle = facingLeft ? 180 - clampedBeam : clampedBeam;
-            trekkerBeam.style.left = facingLeft ? `${actorW * 0.38}px` : `${actorW * 0.61}px`;
+            trekkerBeam.style.left = facingLeft ? `${actorW * 0.4}px` : `${actorW * 0.59}px`;
             trekkerBeam.style.transform = `rotate(${beamAngle.toFixed(1)}deg)`;
           }
 
           // Natural pupil tracking inside adult eyes
           const eyeDist = Math.hypot(lookDx, lookDy) || 1;
-          const px = (Math.abs(lookDx) / eyeDist) * 1.15;
-          const py = (lookDy / eyeDist) * 0.9;
+          const px = (Math.abs(lookDx) / eyeDist) * 0.9;
+          const py = (lookDy / eyeDist) * 0.65;
           if (pupilL) {
-            pupilL.setAttribute('cx', (89 + px).toFixed(2));
-            pupilL.setAttribute('cy', (46.5 + py).toFixed(2));
+            pupilL.setAttribute('cx', (90.5 + px).toFixed(2));
+            pupilL.setAttribute('cy', (43.5 + py).toFixed(2));
           }
           if (pupilR) {
-            pupilR.setAttribute('cx', (101.2 + px).toFixed(2));
-            pupilR.setAttribute('cy', (46 + py).toFixed(2));
+            pupilR.setAttribute('cx', (100 + px).toFixed(2));
+            pupilR.setAttribute('cy', (43.2 + py).toFixed(2));
           }
         }
         requestAnimationFrame(tickTrekker);
       };
       requestAnimationFrame(tickTrekker);
     } else {
-      trekkerActor.style.transform = `translate3d(${currentX}px, 0, 0)`;
+      trekkerActor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
     }
 
     // Friendly welcome tip shortly after page load

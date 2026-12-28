@@ -2215,13 +2215,13 @@ button, input, select, textarea {
 .trekker-actor {
   position: fixed;
   left: 0;
-  bottom: 22px;
-  width: 138px;
-  height: 164px;
+  top: 0;
+  width: 98px;
+  height: 124px;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
-  transform-origin: center bottom;
+  transform-origin: center center;
   transition: opacity 0.35s ease;
   user-select: none;
   outline: none;
@@ -2272,10 +2272,10 @@ button, input, select, textarea {
 /* Warm Headlamp Cone Aiming Toward Mouse */
 .trekker-beam {
   position: absolute;
-  left: 84px;
-  top: 26px;
-  width: 210px;
-  height: 92px;
+  left: 58px;
+  top: 17px;
+  width: 168px;
+  height: 68px;
   transform-origin: 0% 50%;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 224, 148, 0.28) 0%, rgba(224, 164, 88, 0.08) 48%, transparent 100%);
@@ -2575,13 +2575,10 @@ button, input, select, textarea {
   to { transform: rotate(34deg) scaleX(1.24); }
 }
 
-/* Fading Footprints & Tire Tracks Layer */
+/* Fading Footprints & Tire Tracks Layer (Full Viewport) */
 .footprints-layer {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  height: 28px;
+  inset: 0;
   z-index: 58;
   pointer-events: none;
   overflow: hidden;
@@ -2589,21 +2586,21 @@ button, input, select, textarea {
 
 .footprint {
   position: fixed;
-  bottom: 24px;
-  width: 9px;
-  height: 4.5px;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 4px;
   border-radius: 999px;
   background: var(--emerald);
-  opacity: 0.6;
+  opacity: 0.58;
   pointer-events: none;
   animation: printFade 1.8s ease-out forwards;
   box-shadow: 0 0 8px rgba(110, 212, 156, 0.45);
 }
 
 .footprint.tire-track {
-  width: 18px;
+  width: 16px;
   height: 2.5px;
-  bottom: 22px;
   background: var(--amber);
   box-shadow: 0 0 8px rgba(242, 196, 125, 0.45);
 }
@@ -2611,7 +2608,6 @@ button, input, select, textarea {
 .footprint.dust-puff {
   width: 8px;
   height: 8px;
-  bottom: 26px;
   border-radius: 50%;
   background: rgba(242, 196, 125, 0.42);
   filter: blur(2px);
@@ -2649,9 +2645,9 @@ html[data-theme="warm"] .trekker-beam {
 /* Responsive Scaling on Mobile */
 @media (max-width: 760px) {
   .trekker-actor {
-    width: 82px;
-    height: 98px;
-    bottom: 6px;
+    width: 66px;
+    height: 84px;
+    bottom: 8px;
   }
 
   .trekker-mode-pill {
@@ -2659,10 +2655,10 @@ html[data-theme="warm"] .trekker-beam {
   }
 
   .trekker-beam {
-    left: 50px;
-    top: 15px;
-    width: 118px;
-    height: 52px;
+    left: 38px;
+    top: 11px;
+    width: 98px;
+    height: 44px;
   }
 
   .trekker-toggle {
