@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://itsmedipeshg.github.io/personal-portfolio/sitemap.xml
+Sitemap: https://dipeshghimire3.com.np/sitemap.xml
