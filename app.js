@@ -285,61 +285,64 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Case Study Filtering & Interactive Field Report Modal
+  // 6. Real Project Filtering & Interactive Field Report Modal
   // --------------------------------------------------------------------------
   const caseData = {
-    'alpine-gear': {
-      badge: 'Travel & Outdoor',
-      duration: '9 MONTHS • +312% GROWTH',
-      title: 'Alpine Trail Expeditions',
-      lead: 'Rebuilt site taxonomy and launched 42 intent-mapped trek guides to overtake legacy aggregators for high-booking seasonal queries.',
+    'nepal-footprint': {
+      badge: 'Travel & Trekking • nepalfootprintholiday.com',
+      duration: '2026 – PRESENT (6 MONTHS)',
+      title: 'Nepal Footprint Holiday',
+      lead: 'Ongoing freelance SEO focused on Nepal trekking and mountain expedition content, technical health, structured data, and AI search visibility.',
       stats: [
-        { value: '+312%', label: 'Organic Visits' },
-        { value: '64', label: 'Top-3 Keywords' },
-        { value: '+188%', label: 'Direct Bookings' }
+        { value: 'Fixed', label: 'Pagination Bug' },
+        { value: '6 Types', label: 'Rich Schema' },
+        { value: 'Live', label: 'llms.txt' }
       ],
-      challenge: 'Booking revenue relied heavily on paid ads because trek pages lacked clear regional hierarchy, suffered duplicate itineraries, and loaded heavy unoptimized galleries on mobile.',
+      challenge: 'A broken blog pagination system was hiding newer trekking posts from both visitors and search engines, alongside orphaned pages, broken internal links, and pricing inconsistencies that reduced crawlability and user trust.',
       actions: [
-        'Consolidated 110+ overlapping itineraries into clean pillar hubs by region & difficulty',
-        'Authored 42 trail-tested guides covering gear lists, permits, acclimatization & seasons',
-        'Implemented TouristTrip, FAQPage, and Breadcrumb structured data for SERP visibility',
-        'Compressed hero imagery and eliminated render-blocking scripts (LCP dropped from 4.6s to 1.8s)'
+        'Identified and resolved the broken blog pagination system to restore visibility of newer posts',
+        'Audited and fixed orphaned pages, broken internal links, and pricing inconsistencies',
+        'Optimized and refreshed older trekking & expedition content targeting high-intent Nepal package keywords',
+        'Implemented TravelAgency/LocalBusiness, Product/TouristTrip (with ratings), FAQ, HowTo, and Breadcrumb schema',
+        'Configured robots.txt and generated/deployed llms.txt to strengthen AI-driven search visibility'
       ]
     },
-    'canopy-cloud': {
-      badge: 'SaaS & B2B',
-      duration: '11 MONTHS • +264% GROWTH',
-      title: 'Canopy Analytics SaaS',
-      lead: 'Resolved 1,900+ index bloat URLs, deployed structured comparison pages, and engineered an internal linking hub driving qualified demos.',
+    'drivingdesk': {
+      badge: 'SaaS & Booking • drivingdesk.com',
+      duration: '2025 • 6 MONTHS',
+      title: 'Drivingdesk',
+      lead: 'Built the complete SEO foundation and long-term content roadmap for a newly launched SaaS booking platform.',
       stats: [
-        { value: '+264%', label: 'Organic Traffic' },
-        { value: '4.1×', label: 'Demo Signups' },
-        { value: '96', label: 'Lighthouse Score' }
+        { value: '0 → 1', label: 'Launch SEO' },
+        { value: 'SaaS', label: 'Service Pages' },
+        { value: 'Mapped', label: 'Intent Content' }
       ],
-      challenge: 'Years of unpruned changelog posts and tag archives diluted crawl efficiency, while bottom-of-funnel commercial terms were completely absent from the site architecture.',
+      challenge: 'Launching a brand-new SaaS domain meant zero historical search equity, no analytics/indexing foundation, and no structured content roadmap for booking-related queries.',
       actions: [
-        'Pruned & redirected 1,900+ low-value indexed URLs to recover crawl authority',
-        'Built high-converting "vs" competitor & integration landing pages aligned to buyer intent',
-        'Created contextual internal link clusters funneling editorial readers to product demos',
-        'Established monthly Looker Studio cohort tracking tying organic pages to MRR pipeline'
+        'Developed the end-to-end SEO strategy for the newly launched website',
+        'Conducted keyword research across service pages, landing pages, and booking-related queries',
+        'Wrote SEO-friendly articles and service content with clean on-page structure',
+        'Set up technical SEO foundations including analytics, indexing, and XML sitemap configuration',
+        'Planned a sustainable long-term content strategy for compounding organic traffic'
       ]
     },
-    'north-ridge-bikes': {
-      badge: 'E-commerce',
-      duration: '8 MONTHS • +194% GROWTH',
-      title: 'North Ridge Bike Co.',
-      lead: 'Fixed faceted navigation cannibalization, enriched product schema, and built buyer-guide clusters targeting gravel & bikepacking gear.',
+    'himalayan-glory': {
+      badge: 'Travel & Trekking • travelhimalayan.com',
+      duration: '2024 – 2025',
+      title: 'Himalayan Glory Travels and Tours',
+      lead: 'Full on-page and technical SEO optimization centered on Kailash Mansarovar Yatra content and destination search visibility.',
       stats: [
-        { value: '+194%', label: 'Organic Revenue' },
-        { value: '-62%', label: 'Crawl Waste' },
-        { value: '41', label: 'Top-3 Gear Terms' }
+        { value: 'Yatra', label: 'Kailash Focus' },
+        { value: 'On-Page', label: '& Technical' },
+        { value: 'Mobile', label: 'UX Tuned' }
       ],
-      challenge: 'Thousands of filter-combination URLs competed against core category pages, burying best-selling gravel bikes and bikepacking bags off page one.',
+      challenge: 'Highly competitive pilgrimage and Himalayan travel queries required deeper topical relevance, cleaner internal linking, stronger metadata CTR, and smoother mobile usability.',
       actions: [
-        'Re-engineered canonical rules and robots directives across faceted category filters',
-        'Expanded Product, Offer, Review & AggregateRating schema across 380+ SKUs',
-        'Published seasonal bikepacking setup guides linking directly to in-stock collections',
-        'Refreshed thin category descriptions with structured spec tables and FAQ blocks'
+        'Performed keyword research for travel packages and destination-based queries',
+        'Authored SEO-optimized travel articles targeting high-intent Kailash Mansarovar Yatra searches',
+        'Structured blog content with proper headings, internal links, and natural keyword placement',
+        'Optimized meta titles and descriptions to improve click-through rates',
+        'Completed indexing, sitemap, crawlability, and mobile usability checks while tracking trends in GSC'
       ]
     }
   };
@@ -398,10 +401,10 @@
       title: 'Technical SEO',
       description: 'Clearing crawl traps, fixing indexation leaks, tuning Core Web Vitals, and building structured Schema.org foundations so search engines map every corner of your site effortlessly.',
       deliverables: [
-        'Full crawl & log-file diagnostics',
-        'Core Web Vitals (LCP, INP, CLS) optimization',
-        'XML sitemaps, robots.txt & canonical hygiene',
-        'JSON-LD Schema markup & rich snippets'
+        'Full crawl, pagination & broken-link diagnostics',
+        'Indexing, XML sitemaps & robots.txt configuration',
+        'Rich Schema (LocalBusiness, TouristTrip, Product, FAQ, HowTo)',
+        'llms.txt deployment for AI search visibility'
       ],
       cadence: 'Weeks 1–3 Foundation Sprint'
     },
@@ -514,7 +517,7 @@
   const copyBtn = document.getElementById('copy-email-btn');
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const text = copyBtn.dataset.copy || 'hello@example.com';
+      const text = copyBtn.dataset.copy || 'itsmedipeshg@gmail.com';
       try {
         await navigator.clipboard.writeText(text);
         const old = copyBtn.textContent;

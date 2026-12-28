@@ -1,24 +1,21 @@
-# Personal SEO Portfolio — Deep Canopy Theme
+# Dipesh Ghimire — Personal SEO Portfolio
 
-A fast, semantic, zero-dependency personal website built for an **SEO Specialist & outdoor explorer** (hiking, trekking, bike riding, camping, and travel) with a dark, dense nature aesthetic and interactive wild animations.
+A fast, semantic, zero-dependency personal portfolio built for **Dipesh Ghimire** (SEO & Digital Marketing Professional, Kathmandu, Nepal) with a dark, dense nature theme, glowing Moon theme toggle, and an interactive adult curly-haired trekker companion.
 
-## Sections Included
-1. **01. The Search Begins** — Atmospheric dark forest hero, headline, CTAs, drifting mist & firefly canvas, and interactive cursor-tracking field compass.
-2. **02. The Mind Behind the Rankings** — Personal story, SEO philosophy pillars, and experience timeline paired with ridge photography.
-3. **03. Organic Growth Stories** — Filterable SEO case studies with animated elevation-profile SVG growth charts and a Field Report modal.
-4. **04. The SEO Ecosystem** — Interactive 5-node mycelium network covering Technical, On-Page, Off-Page, Keyword Research, and Content Strategy.
-5. **05. My Digital Toolkit** — Filterable stack (GSC, GA4, Ahrefs, Semrush, Screaming Frog, Looker Studio, PageSpeed/Lighthouse, Schema.org & Surfer) plus off-trail lifestyle strip.
-6. **06. Words & Trust** — Achievement counters, client testimonials, and industry collaborations.
-7. **07. Let's Grow Your Visibility** — Atmospheric night-camp backdrop, copyable direct email, social links, and validated inquiry form.
+## Highlights
+- **01. The Search Begins** — Atmospheric dark forest hero, headline, field compass (`N 27.7° E`), and honest project stats.
+- **02. The Mind Behind the Rankings** — Real summary, philosophy pillars, and complete experience timeline (Delta Creation, Nepal Footprint Holiday, Drivingdesk, Himalayan Glory Travels, Mindrisers QA Intern, Swayambhu Production).
+- **03. Organic Growth Stories** — Filterable real project field reports (**Nepal Footprint Holiday**, **Drivingdesk**, **Himalayan Glory Travels**) with interactive Field Report modals.
+- **04. The SEO Ecosystem** — Interactive 5-node mycelium network highlighting technical SEO, schema markup, and `llms.txt` AI search visibility.
+- **05. My Digital Toolkit** — Real CV toolkit (Google Search Console, Google Analytics, Semrush, Screaming Frog, WordPress & Schema, Meta & Google Ads, Excel & SQL, QA & Creative Suite) plus outdoor passions.
+- **06. Words & Trust** — Delta Creation agency clients (**Lejos de Todo**, **Everest Clinic**, **Gaurithangka**, **Kamana Sewa Bikas Bank**), Education (**BIM — KIST College of Management**, **United Academy**), and core strengths.
+- **07. Let's Grow Your Visibility** — Direct contact (`itsmedipeshg@gmail.com`, `+977 9861168261`, Kathmandu, Nepal), LinkedIn, GitHub, and validated inquiry form.
 
-## Quick Customization Checklist
-- **`index.html`**: Replace `Your Name`, `hello@example.com`, `https://example.com/`, social profile URLs, experience timeline, case study summaries, and testimonials with your real details.
-- **`app.js`**: Update `caseData` (lines for the modal field reports) and connect `#contact-form` to your preferred form backend (e.g., Formspree, Web3Forms, or EmailJS).
-- **`robots.txt` & `sitemap.xml`**: Replace `https://example.com/` with your live domain before deploying.
-- **`assets/`**: Contains the generated atmospheric forest, ridge hiker, and camp trail imagery (`hero-forest.jpg`, `ridge-hiker.jpg`, `camp-trail.jpg`). Swap any photo while keeping the same filename if you'd like to use your own trail photography.
+## Interactive Features
+- **Glowing Moon Theme Toggle** — Click the moon in the header to toggle between the **Dark Night Forest** theme and the **Warm Harvest Moon** theme (with a dark eclipse sweep transition).
+- **Mouse- & Scroll-Responsive Adult Trekker** — Realistic curly-haired trekker with 7 section story modes (`Exploring`, `Reading Map`, `#1 Summit`, `Auditing`, `Riding Bike`, `Saying Hi`, `By the Fire`), headlamp tracking, fast-scroll sprint, and fading footprints / tire tracks.
 
 ## Preview Locally
-Open `index.html` directly in any browser, or run a quick local static server:
 ```bash
 python3 -m http.server 8000
 ```
