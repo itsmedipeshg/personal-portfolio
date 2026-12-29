@@ -156,30 +156,111 @@
   });
 
   // --------------------------------------------------------------------------
-  // 3. Direct Live Compass Only (Phone Heading + Live GPS, No Cursor Fallback)
+  // 3. Accurate 360° Live Compass + Curious Pop-Up + Full Trekker Intel Modal
   // --------------------------------------------------------------------------
   const compassDial = document.getElementById('compass-dial');
+  const compassRose = document.getElementById('compass-rose');
   const compassNeedle = document.getElementById('compass-needle');
   const compassBearing = document.getElementById('compass-bearing');
   const compassStatus = document.getElementById('compass-status');
   const compassLocation = document.getElementById('compass-location');
+  const openIntelBtn = document.getElementById('open-intel-btn');
+  const footerIntelBtn = document.getElementById('footer-intel-btn');
+  const compassToast = document.getElementById('compass-toast');
+  const compassToastAction = document.getElementById('compass-toast-action');
+  const compassToastClose = document.getElementById('compass-toast-close');
+  const intelModal = document.getElementById('intel-modal');
+  const intelUpdated = document.getElementById('intel-updated');
+  const intelTitle = document.getElementById('intel-title');
+  const intelSubtitle = document.getElementById('intel-subtitle');
+  const intelAdvisory = document.getElementById('intel-advisory');
+  const intelGrid = document.getElementById('intel-grid');
+  const intelRefreshBtn = document.getElementById('intel-refresh-btn');
+
+  // Build crisp 360° graduated compass rose (72 ticks + degree numbers + cardinals)
+  if (compassRose) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const cx = 130;
+    const cy = 130;
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      return el;
+    };
+
+    const cardinals = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+    const intercardinals = { 45: 'NE', 135: 'SE', 225: 'SW', 315: 'NW' };
+
+    for (let deg = 0; deg < 360; deg += 5) {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      const isMajor = deg % 30 === 0;
+      const isMed = deg % 15 === 0;
+      const rOut = 110;
+      const rIn = isMajor ? 99 : isMed ? 103 : 106;
+
+      compassRose.appendChild(
+        mk('line', {
+          x1: (cx + Math.cos(rad) * rIn).toFixed(2),
+          y1: (cy + Math.sin(rad) * rIn).toFixed(2),
+          x2: (cx + Math.cos(rad) * rOut).toFixed(2),
+          y2: (cy + Math.sin(rad) * rOut).toFixed(2),
+          class: `dial-tick${deg === 0 ? ' north' : isMajor ? ' major' : isMed ? ' medium' : ''}`
+        })
+      );
+
+      if (cardinals[deg]) {
+        const t = mk('text', {
+          x: (cx + Math.cos(rad) * 86).toFixed(2),
+          y: (cy + Math.sin(rad) * 86).toFixed(2),
+          class: `dial-cardinal${deg === 0 ? ' north' : ''}`
+        });
+        t.textContent = cardinals[deg];
+        compassRose.appendChild(t);
+      } else if (intercardinals[deg]) {
+        const t = mk('text', {
+          x: (cx + Math.cos(rad) * 87).toFixed(2),
+          y: (cy + Math.sin(rad) * 87).toFixed(2),
+          class: 'dial-intercardinal'
+        });
+        t.textContent = intercardinals[deg];
+        compassRose.appendChild(t);
+      } else if (deg % 30 === 0) {
+        const t = mk('text', {
+          x: (cx + Math.cos(rad) * 90).toFixed(2),
+          y: (cy + Math.sin(rad) * 90).toFixed(2),
+          class: 'dial-deg'
+        });
+        t.textContent = String(deg);
+        compassRose.appendChild(t);
+      }
+    }
+  }
 
   if (compassDial && compassNeedle) {
     const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const BASECAMP = { lat: 27.7172, lon: 85.3240, label: 'Kathmandu' };
     let hasOrientationEvent = false;
     let orientationAttached = false;
-    let smoothAngle = 0;
+    let smoothHeading = 0;
+    let currentHeading = null;
+    let lastCoords = null;
+    let lastIntelFetch = 0;
+    let latestWeather = null;
+    let latestPlaceName = '';
 
     const formatCardinal = (deg) => {
       const norm = ((deg % 360) + 360) % 360;
       return `${DIRS[Math.round(norm / 45) % 8]} ${Math.round(norm)}°`;
     };
 
-    const setNeedleSmooth = (targetDeg) => {
-      const diff = ((((targetDeg - smoothAngle) % 360) + 540) % 360) - 180;
-      smoothAngle += diff;
-      compassNeedle.style.transform = `rotate(${smoothAngle.toFixed(1)}deg)`;
+    const setCompassHeading = (targetDeg) => {
+      const diff = ((((targetDeg - smoothHeading) % 360) + 540) % 360) - 180;
+      smoothHeading += diff;
+      currentHeading = ((targetDeg % 360) + 360) % 360;
+      // Rotate rose & needle counter to device heading so the North arrow & cardinals match real world
+      if (compassRose) compassRose.style.transform = `rotate(${(-smoothHeading).toFixed(1)}deg)`;
+      compassNeedle.style.transform = `rotate(${(-smoothHeading).toFixed(1)}deg)`;
+      if (compassBearing) compassBearing.textContent = formatCardinal(currentHeading);
     };
 
     const bearingBetween = (lat1, lon1, lat2, lon2) => {
@@ -191,6 +272,161 @@
         Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
         Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    };
+
+    const distanceKm = (lat1, lon1, lat2, lon2) => {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+
+    const wmoLabel = (code) => {
+      const map = {
+        0: 'Clear Sky',
+        1: 'Mainly Clear',
+        2: 'Partly Cloudy',
+        3: 'Overcast',
+        45: 'Foggy',
+        48: 'Rime Fog',
+        51: 'Light Drizzle',
+        53: 'Drizzle',
+        55: 'Heavy Drizzle',
+        61: 'Light Rain',
+        63: 'Moderate Rain',
+        65: 'Heavy Rain',
+        71: 'Light Snow',
+        73: 'Snow',
+        75: 'Heavy Snow',
+        80: 'Rain Showers',
+        81: 'Heavy Showers',
+        82: 'Violent Showers',
+        95: 'Thunderstorm',
+        96: 'Storm w/ Hail',
+        99: 'Heavy Hail Storm'
+      };
+      return map[code] || `Code ${code}`;
+    };
+
+    const formatClock = (iso) => {
+      if (!iso) return '—';
+      const parts = iso.split('T');
+      return parts[1] ? parts[1].slice(0, 5) : iso;
+    };
+
+    const buildAdvisory = (c, elevM) => {
+      const notes = [];
+      if (elevM >= 3000) notes.push('High altitude — pace yourself, hydrate often, and watch for AMS symptoms.');
+      else if (elevM >= 2000) notes.push('Mid-mountain elevation — temperatures drop quickly after sunset.');
+      if (c.temperature_2m <= 5) notes.push('Cold conditions — carry insulated layers and windproof gloves.');
+      if (c.wind_gusts_10m >= 35 || c.wind_speed_10m >= 25) notes.push('Strong ridge winds — secure loose gear and check exposed passes.');
+      if (c.precipitation > 0 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(c.weather_code)) {
+        notes.push('Wet / storm activity nearby — pack a waterproof shell and dry bag.');
+      }
+      if (typeof c.uv_index === 'number' && c.uv_index >= 6) notes.push('High UV index — wear sunglasses, cap & SPF.');
+      if (!notes.length) notes.push('Conditions look favorable for hiking and outdoor exploration right now.');
+      return notes.join(' ');
+    };
+
+    const renderIntel = () => {
+      if (!intelGrid || !lastCoords) return;
+      const { latitude, longitude, accuracy, altitude: gpsAlt } = lastCoords;
+      const latDir = latitude >= 0 ? 'N' : 'S';
+      const lonDir = longitude >= 0 ? 'E' : 'W';
+      const coordText = `${Math.abs(latitude).toFixed(4)}° ${latDir}, ${Math.abs(longitude).toFixed(4)}° ${lonDir}`;
+      const toKtm = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
+      const distKtm = distanceKm(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
+
+      const elevM =
+        typeof gpsAlt === 'number' && !Number.isNaN(gpsAlt) && gpsAlt !== 0
+          ? Math.round(gpsAlt)
+          : latestWeather && typeof latestWeather.elevation === 'number'
+            ? Math.round(latestWeather.elevation)
+            : null;
+      const elevFt = elevM !== null ? Math.round(elevM * 3.28084) : null;
+
+      if (intelTitle) intelTitle.textContent = latestPlaceName || 'Your Live Location';
+      if (intelSubtitle) intelSubtitle.textContent = `${coordText}${accuracy ? `  •  GPS ±${Math.round(accuracy)}m` : ''}`;
+
+      const c = latestWeather?.current;
+      const d = latestWeather?.daily;
+      const tiles = [
+        { label: 'ALTITUDE / ELEVATION', val: elevM !== null ? `${elevM.toLocaleString()} m` : '—', sub: elevFt !== null ? `${elevFt.toLocaleString()} ft` : 'Fetching DEM...' },
+        { label: 'LIVE HEADING', val: currentHeading !== null ? formatCardinal(currentHeading) : '—', sub: hasOrientationEvent ? 'Phone Magnetometer' : 'Rotate phone for live N' },
+        { label: 'TO KATHMANDU', val: `${Math.round(distKtm).toLocaleString()} km`, sub: `Bearing ${formatCardinal(toKtm)}` }
+      ];
+
+      if (c) {
+        tiles.push(
+          { label: 'WEATHER', val: `${Math.round(c.temperature_2m)}°C`, sub: `${wmoLabel(c.weather_code)} • Feels ${Math.round(c.apparent_temperature)}°C` },
+          { label: 'WIND & GUSTS', val: `${Math.round(c.wind_speed_10m)} km/h`, sub: `Gusts ${Math.round(c.wind_gusts_10m)} km/h • ${formatCardinal(c.wind_direction_10m)}` },
+          { label: 'HUMIDITY & CLOUDS', val: `${Math.round(c.relative_humidity_2m)}%`, sub: `Cloud cover ${Math.round(c.cloud_cover)}%` },
+          { label: 'PRESSURE', val: `${Math.round(c.surface_pressure)} hPa`, sub: c.surface_pressure < 1005 ? 'Low (watch for weather shift)' : 'Steady barometric trend' },
+          { label: 'VISIBILITY & UV', val: typeof c.visibility === 'number' ? `${(c.visibility / 1000).toFixed(1)} km` : '—', sub: typeof d?.uv_index_max?.[0] === 'number' ? `Max UV ${d.uv_index_max[0].toFixed(1)} • Rain ${c.precipitation} mm` : `Rain ${c.precipitation} mm` },
+          { label: 'SUNRISE / SUNSET', val: d?.sunrise?.[0] ? `${formatClock(d.sunrise[0])}` : '—', sub: d?.sunset?.[0] ? `Sunset ${formatClock(d.sunset[0])}` : 'Local daylight window' }
+        );
+        if (intelAdvisory) {
+          intelAdvisory.hidden = false;
+          intelAdvisory.textContent = `Trekker Advisory: ${buildAdvisory({ ...c, uv_index: d?.uv_index_max?.[0] }, elevM ?? 0)}`;
+        }
+        if (intelUpdated) intelUpdated.textContent = 'LIVE OPEN-METEO DATA';
+      } else {
+        if (intelAdvisory) intelAdvisory.hidden = true;
+        if (intelUpdated) intelUpdated.textContent = 'LOADING WEATHER & ELEVATION...';
+      }
+
+      intelGrid.innerHTML = tiles
+        .map(
+          (t) =>
+            `<div class="intel-tile"><span class="mono-label">${t.label}</span><strong>${t.val}</strong><span class="sub">${t.sub}</span></div>`
+        )
+        .join('');
+    };
+
+    const fetchTrekkerIntel = async (lat, lon, force = false) => {
+      const now = Date.now();
+      if (!force && now - lastIntelFetch < 120000 && latestWeather) {
+        renderIntel();
+        return;
+      }
+      lastIntelFetch = now;
+      try {
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&daily=sunrise,sunset,uv_index_max&timezone=auto&forecast_days=1`;
+        const [wRes, geoRes] = await Promise.allSettled([
+          fetch(wUrl),
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=12`)
+        ]);
+        if (wRes.status === 'fulfilled' && wRes.value.ok) {
+          latestWeather = await wRes.value.json();
+        }
+        if (geoRes.status === 'fulfilled' && geoRes.value.ok) {
+          const g = await geoRes.value.json();
+          const addr = g.address || {};
+          latestPlaceName = [addr.city || addr.town || addr.village || addr.municipality || addr.county, addr.country]
+            .filter(Boolean)
+            .join(', ');
+        }
+      } catch {
+        // Keep GPS readout even if weather API is unreachable
+      }
+
+      if (compassLocation && lastCoords) {
+        const elevM =
+          typeof lastCoords.altitude === 'number' && lastCoords.altitude !== 0
+            ? Math.round(lastCoords.altitude)
+            : typeof latestWeather?.elevation === 'number'
+              ? Math.round(latestWeather.elevation)
+              : null;
+        const tempTxt = latestWeather?.current ? ` • ${Math.round(latestWeather.current.temperature_2m)}°C` : '';
+        const elevTxt = elevM !== null ? `${elevM.toLocaleString()}m` : '';
+        const placeShort = latestPlaceName ? `${latestPlaceName} • ` : '';
+        compassLocation.textContent = `${placeShort}${elevTxt}${tempTxt}`.trim();
+      }
+      renderIntel();
     };
 
     // Real hardware compass heading (iOS Safari webkitCompassHeading + Android Chrome alpha)
@@ -211,10 +447,9 @@
 
       if (heading === null) return;
       hasOrientationEvent = true;
-      // Rotate needle counter to device heading so the amber tip stays pointing Magnetic North
-      setNeedleSmooth(-heading);
-      if (compassBearing) compassBearing.textContent = formatCardinal(heading);
-      if (compassStatus) compassStatus.textContent = 'Live compass • pointing North';
+      setCompassHeading(heading);
+      if (compassStatus) compassStatus.textContent = 'Live magnetic compass active';
+      if (intelModal?.open) renderIntel();
     };
 
     const attachOrientation = () => {
@@ -231,6 +466,10 @@
       typeof DeviceOrientationEvent.requestPermission === 'function';
 
     const requestIosOrientation = async () => {
+      if (!needsIosPermission) {
+        attachOrientation();
+        return;
+      }
       try {
         const perm = await DeviceOrientationEvent.requestPermission();
         if (perm === 'granted') {
@@ -240,52 +479,120 @@
           compassStatus.textContent = 'Compass sensor permission denied';
         }
       } catch {
-        // Wait for next direct tap on the compass dial
+        // Retry on next tap
       }
     };
 
-    // Start live compass immediately where allowed (Android / Desktop)
-    if (needsIosPermission) {
-      if (compassStatus) compassStatus.textContent = 'Tap compass to start live heading';
-      compassDial.style.cursor = 'pointer';
-      compassDial.addEventListener('click', requestIosOrientation, { once: true });
-      window.addEventListener('touchstart', requestIosOrientation, { once: true, passive: true });
-    } else {
-      attachOrientation();
-    }
-
-    // Start live GPS tracking immediately on page load
-    if ('geolocation' in navigator) {
+    const startGps = (forceFetch = false) => {
+      if (!('geolocation' in navigator)) {
+        if (compassStatus) compassStatus.textContent = 'GPS unavailable on this browser';
+        if (intelTitle) intelTitle.textContent = 'Location Unavailable';
+        return;
+      }
       navigator.geolocation.watchPosition(
         (pos) => {
+          lastCoords = pos.coords;
           const { latitude, longitude } = pos.coords;
-          const latDir = latitude >= 0 ? 'N' : 'S';
-          const lonDir = longitude >= 0 ? 'E' : 'W';
-          const coordStr = `${Math.abs(latitude).toFixed(3)}° ${latDir} · ${Math.abs(longitude).toFixed(3)}° ${lonDir}`;
-          const toBasecamp = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
-          if (compassLocation) {
-            compassLocation.textContent = `${coordStr}  •  ${BASECAMP.label}: ${formatCardinal(toBasecamp)}`;
-          }
+          const toKtm = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
           if (!hasOrientationEvent) {
-            setNeedleSmooth(toBasecamp);
-            if (compassBearing) compassBearing.textContent = formatCardinal(toBasecamp);
+            setCompassHeading(toKtm);
             if (compassStatus && !needsIosPermission) {
-              compassStatus.textContent = 'Live GPS active (heading toward Kathmandu)';
+              compassStatus.textContent = 'Live GPS active • Bearing to Kathmandu';
             }
           }
+          fetchTrekkerIntel(latitude, longitude, forceFetch);
         },
         (err) => {
           if (!hasOrientationEvent && compassStatus) {
             compassStatus.textContent =
               err.code === 1
-                ? 'Allow location access for live GPS'
+                ? 'Allow location for altitude & weather'
                 : 'Awaiting live GPS / compass signal';
           }
+          if (intelModal?.open && !lastCoords) {
+            if (intelTitle) intelTitle.textContent = err.code === 1 ? 'Location Permission Blocked' : 'Waiting for GPS Signal';
+            if (intelSubtitle) {
+              intelSubtitle.textContent =
+                err.code === 1
+                  ? 'Please allow Location access in your browser site settings, then tap Refresh Live Data.'
+                  : 'Move near an open window or wait a moment for your device to lock GPS.';
+            }
+          }
         },
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 14000 }
       );
-    } else if (!orientationAttached && compassStatus) {
-      compassStatus.textContent = 'Live compass requires a mobile sensor or GPS';
+    };
+
+    // Start live sensors immediately on Android / Desktop
+    if (needsIosPermission) {
+      if (compassStatus) compassStatus.textContent = 'Tap compass to activate live heading';
+      window.addEventListener('touchstart', requestIosOrientation, { once: true, passive: true });
+    } else {
+      attachOrientation();
+    }
+    startGps(false);
+
+    const openIntelModal = async () => {
+      await requestIosOrientation();
+      if (typeof intelModal?.showModal === 'function' && !intelModal.open) intelModal.showModal();
+      if (lastCoords) {
+        renderIntel();
+        fetchTrekkerIntel(lastCoords.latitude, lastCoords.longitude, false);
+      } else {
+        startGps(true);
+      }
+      compassToast?.classList.remove('visible');
+    };
+
+    openIntelBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openIntelModal();
+    });
+    footerIntelBtn?.addEventListener('click', openIntelModal);
+    compassDial.addEventListener('click', openIntelModal);
+    compassDial.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openIntelModal();
+      }
+    });
+    intelRefreshBtn?.addEventListener('click', () => {
+      if (lastCoords) fetchTrekkerIntel(lastCoords.latitude, lastCoords.longitude, true);
+      else startGps(true);
+    });
+    const closeIntel = () => intelModal?.close();
+    document.getElementById('intel-close')?.addEventListener('click', closeIntel);
+    document.getElementById('intel-close-secondary')?.addEventListener('click', closeIntel);
+    intelModal?.addEventListener('click', (e) => {
+      if (e.target === intelModal) closeIntel();
+    });
+
+    // Small Curious Mobile-Responsive Toast when entering compass section
+    let toastDismissed = false;
+    try { toastDismissed = sessionStorage.getItem('compass-toast-closed') === '1'; } catch {}
+    const heroSection = document.getElementById('the-search-begins');
+    if (compassToast && heroSection && !toastDismissed) {
+      const showToast = () => {
+        if (!toastDismissed && !intelModal?.open) compassToast.classList.add('visible');
+      };
+      setTimeout(showToast, 2200);
+      if ('IntersectionObserver' in window) {
+        const heroObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !toastDismissed) showToast();
+            });
+          },
+          { threshold: 0.35 }
+        );
+        heroObs.observe(heroSection);
+      }
+      compassToastAction?.addEventListener('click', openIntelModal);
+      compassToastClose?.addEventListener('click', () => {
+        toastDismissed = true;
+        compassToast.classList.remove('visible');
+        try { sessionStorage.setItem('compass-toast-closed', '1'); } catch {}
+      });
     }
   }
 

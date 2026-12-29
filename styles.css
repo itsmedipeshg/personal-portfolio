@@ -944,35 +944,123 @@ button, input, select, textarea {
 }
 
 .compass-svg {
-  width: min(230px, 100%);
+  width: min(252px, 100%);
   height: auto;
   overflow: visible;
 }
 
+.dial-bezel {
+  fill: rgba(4, 10, 8, 0.8);
+  stroke: rgba(224, 164, 88, 0.34);
+  stroke-width: 1.5;
+}
+
 .dial-ring-outer {
-  fill: rgba(5, 10, 8, 0.52);
-  stroke: rgba(110, 212, 156, 0.34);
-  stroke-width: 1.4;
+  fill: rgba(7, 16, 12, 0.86);
+  stroke: rgba(110, 212, 156, 0.32);
+  stroke-width: 1.2;
 }
 
 .dial-ring-inner {
   fill: none;
-  stroke: rgba(161, 182, 169, 0.18);
+  stroke: rgba(161, 182, 169, 0.16);
   stroke-width: 1;
 }
 
-.dial-cardinal {
-  fill: var(--text-secondary);
+.dial-crosshair {
+  stroke: rgba(161, 182, 169, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.dial-lubber {
+  fill: var(--amber-bright);
+  filter: drop-shadow(0 0 6px rgba(242, 196, 125, 0.75));
+}
+
+.compass-rose {
+  transform-origin: 130px 130px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dial-tick {
+  stroke: rgba(161, 182, 169, 0.35);
+  stroke-width: 1;
+}
+
+.dial-tick.medium {
+  stroke: rgba(161, 182, 169, 0.6);
+  stroke-width: 1.3;
+}
+
+.dial-tick.major {
+  stroke: var(--text-primary);
+  stroke-width: 1.8;
+}
+
+.dial-tick.north {
+  stroke: #e65a42;
+  stroke-width: 2.2;
+}
+
+.dial-deg {
+  fill: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 7.5px;
   text-anchor: middle;
-  letter-spacing: 0.1em;
+  dominant-baseline: middle;
+}
+
+.dial-cardinal {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  letter-spacing: 0.08em;
+}
+
+.dial-cardinal.north {
+  fill: #ff7b5f;
+}
+
+.dial-intercardinal {
+  fill: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  opacity: 0.85;
 }
 
 .compass-needle {
-  transform-origin: 110px 110px;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 0 8px rgba(224, 164, 88, 0.35));
+  transform-origin: 130px 130px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 8px rgba(230, 90, 66, 0.35));
+}
+
+.intel-trigger-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(224, 164, 88, 0.12);
+  border: 1px solid rgba(224, 164, 88, 0.36);
+  color: var(--amber-bright);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.intel-trigger-btn:hover {
+  background: rgba(224, 164, 88, 0.24);
+  transform: translateY(-1px);
 }
 
 .dial-caption {
@@ -2732,6 +2820,176 @@ html[data-theme="warm"] .trekker-beam {
 
 @media (prefers-reduced-motion: reduce) {
   .trekker-beam { display: none; }
+}
+
+/* Curious Bottom Trail Bar */
+.curious-footer-bar {
+  margin-top: 56px;
+  padding: 20px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: rgba(224, 164, 88, 0.28);
+  background: linear-gradient(115deg, rgba(12, 26, 20, 0.84), rgba(28, 20, 12, 0.72));
+}
+
+.curious-footer-text p {
+  margin: 4px 0 0;
+  color: var(--text-primary);
+  font-size: 0.96rem;
+}
+
+.curious-footer-btn {
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  border-color: var(--border-amber);
+  color: var(--amber-bright);
+}
+
+/* Small Mobile-Responsive Curious Compass Pop-Up Toast */
+.compass-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(130%);
+  z-index: 88;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  border-color: rgba(224, 164, 88, 0.42);
+  background: rgba(7, 16, 12, 0.92);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.48s var(--ease-wild), opacity 0.35s ease;
+}
+
+.compass-toast.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.compass-toast-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+}
+
+.compass-toast-copy strong {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.compass-toast-copy span {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--emerald);
+}
+
+.compass-toast-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--amber), #c8863c);
+  color: #07120d;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.compass-toast-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Detailed Hiker & Trekker Intel Modal */
+.intel-modal {
+  max-width: 780px;
+}
+
+.intel-advisory {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(224, 164, 88, 0.36);
+  background: rgba(224, 164, 88, 0.1);
+  color: var(--amber-bright);
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+}
+
+.intel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.intel-tile {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(4, 10, 8, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+.intel-tile .mono-label {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.intel-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.intel-tile span.sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--emerald);
+  margin-top: 3px;
+}
+
+@media (max-width: 760px) {
+  .intel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compass-toast {
+    bottom: 54px;
+    border-radius: 16px;
+    gap: 8px;
+    padding: 9px 10px 9px 12px;
+  }
+  .compass-toast-copy strong {
+    font-size: 0.78rem;
+  }
+  .compass-toast-copy span {
+    font-size: 0.6rem;
+  }
+  .curious-footer-bar {
+    padding: 18px;
+  }
 }
 
 /* ==========================================================================
