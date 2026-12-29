@@ -156,23 +156,168 @@
   });
 
   // --------------------------------------------------------------------------
-  // 3. Interactive Compass Needle Following Pointer
+  // 3. Interactive Compass: Live Phone Heading + GPS Location (+ Cursor Fallback)
   // --------------------------------------------------------------------------
   const compassDial = document.getElementById('compass-dial');
   const compassNeedle = document.getElementById('compass-needle');
   const compassBearing = document.getElementById('compass-bearing');
-  if (compassDial && compassNeedle && !prefersReducedMotion) {
-    window.addEventListener('pointermove', (e) => {
-      const rect = compassDial.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const angle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
-      compassNeedle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
-      const norm = ((angle % 360) + 360) % 360;
-      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-      const cardinal = dirs[Math.round(norm / 45) % 8];
-      if (compassBearing) compassBearing.textContent = `${cardinal} ${Math.round(norm)}°`;
-    }, { passive: true });
+  const compassStatus = document.getElementById('compass-status');
+  const compassLocation = document.getElementById('compass-location');
+  const liveCompassBtn = document.getElementById('live-compass-btn');
+  const liveCompassLabel = document.getElementById('live-compass-label');
+
+  if (compassDial && compassNeedle) {
+    const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const BASECAMP = { lat: 27.7172, lon: 85.3240, label: 'Kathmandu' };
+    let liveCompassActive = false;
+    let hasOrientationEvent = false;
+    let geoWatchId = null;
+    let smoothAngle = 0;
+
+    const formatCardinal = (deg) => {
+      const norm = ((deg % 360) + 360) % 360;
+      return `${DIRS[Math.round(norm / 45) % 8]} ${Math.round(norm)}°`;
+    };
+
+    const setNeedleSmooth = (targetDeg) => {
+      const diff = ((((targetDeg - smoothAngle) % 360) + 540) % 360) - 180;
+      smoothAngle += diff;
+      compassNeedle.style.transform = `rotate(${smoothAngle.toFixed(1)}deg)`;
+    };
+
+    const bearingBetween = (lat1, lon1, lat2, lon2) => {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const toDeg = (r) => (r * 180) / Math.PI;
+      const dLon = toRad(lon2 - lon1);
+      const y = Math.sin(dLon) * Math.cos(toRad(lat2));
+      const x =
+        Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+        Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    };
+
+    // Desktop / default cursor tracking when live phone heading isn't active
+    if (!prefersReducedMotion) {
+      window.addEventListener('pointermove', (e) => {
+        if (liveCompassActive && hasOrientationEvent) return;
+        const rect = compassDial.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const angle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
+        setNeedleSmooth(angle);
+        if (compassBearing) compassBearing.textContent = formatCardinal(angle);
+      }, { passive: true });
+    }
+
+    // Real hardware compass heading (iOS Safari webkitCompassHeading + Android Chrome alpha)
+    const handleOrientation = (e) => {
+      if (!liveCompassActive) return;
+      let heading = null;
+
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+        const screenAngle =
+          (screen.orientation && typeof screen.orientation.angle === 'number'
+            ? screen.orientation.angle
+            : typeof window.orientation === 'number'
+              ? window.orientation
+              : 0) || 0;
+        heading = (360 - e.alpha + screenAngle) % 360;
+      }
+
+      if (heading === null) return;
+      hasOrientationEvent = true;
+      // Rotate needle counter to device heading so the amber tip stays pointing Magnetic North
+      setNeedleSmooth(-heading);
+      if (compassBearing) compassBearing.textContent = formatCardinal(heading);
+      if (compassStatus) compassStatus.textContent = 'Live phone compass active';
+    };
+
+    const stopLiveCompass = () => {
+      liveCompassActive = false;
+      hasOrientationEvent = false;
+      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+      if (geoWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+      }
+      liveCompassBtn?.classList.remove('active');
+      liveCompassBtn?.setAttribute('aria-pressed', 'false');
+      if (liveCompassLabel) liveCompassLabel.textContent = 'Enable Live Compass';
+      if (compassStatus) compassStatus.textContent = 'Move cursor or enable live compass';
+      if (compassLocation) compassLocation.textContent = '';
+    };
+
+    const startLiveCompass = async () => {
+      liveCompassActive = true;
+      liveCompassBtn?.classList.add('active');
+      liveCompassBtn?.setAttribute('aria-pressed', 'true');
+      if (liveCompassLabel) liveCompassLabel.textContent = 'Disable Live Compass';
+      if (compassStatus) compassStatus.textContent = 'Requesting location & compass...';
+
+      // 1. iOS 13+ requires explicit permission for DeviceOrientationEvent from a user tap
+      let orientationAllowed = true;
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          orientationAllowed = perm === 'granted';
+        } catch {
+          orientationAllowed = false;
+        }
+      }
+
+      if (orientationAllowed && 'DeviceOrientationEvent' in window) {
+        if ('ondeviceorientationabsolute' in window) {
+          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+        }
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
+
+      // 2. Live GPS coordinates via Geolocation API
+      if ('geolocation' in navigator) {
+        geoWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const latDir = latitude >= 0 ? 'N' : 'S';
+            const lonDir = longitude >= 0 ? 'E' : 'W';
+            const coordStr = `${Math.abs(latitude).toFixed(3)}° ${latDir} · ${Math.abs(longitude).toFixed(3)}° ${lonDir}`;
+            const toBasecamp = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
+            if (compassLocation) {
+              compassLocation.textContent = `${coordStr}  •  ${BASECAMP.label}: ${formatCardinal(toBasecamp)}`;
+            }
+            if (!hasOrientationEvent) {
+              setNeedleSmooth(toBasecamp);
+              if (compassBearing) compassBearing.textContent = formatCardinal(toBasecamp);
+              if (compassStatus) compassStatus.textContent = 'Live GPS active (rotate phone for heading)';
+            }
+          },
+          (err) => {
+            if (!hasOrientationEvent && compassStatus) {
+              compassStatus.textContent =
+                err.code === 1
+                  ? 'Location blocked — cursor mode active'
+                  : 'Waiting for GPS or phone tilt...';
+            }
+          },
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+        );
+      } else if (!orientationAllowed && compassStatus) {
+        compassStatus.textContent = 'Live sensors unavailable — cursor mode active';
+      }
+    };
+
+    liveCompassBtn?.addEventListener('click', () => {
+      if (liveCompassActive) {
+        stopLiveCompass();
+      } else {
+        startLiveCompass();
+      }
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -512,12 +657,31 @@
   });
 
   // --------------------------------------------------------------------------
-  // 9. Copy Email & Contact Form Handling
+  // 9. Copy Email & Contact Form Handling (EmailJS Ready!)
   // --------------------------------------------------------------------------
+  // Paste your 3 EmailJS keys from https://dashboard.emailjs.com/ below:
+  const EMAILJS_CONFIG = {
+    publicKey: 'YOUR_EMAILJS_PUBLIC_KEY',
+    serviceId: 'YOUR_EMAILJS_SERVICE_ID',
+    templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
+    recipientEmail: 'itsmedipeshg@gmail.com'
+  };
+
+  const isEmailJsConfigured = () =>
+    Boolean(
+      EMAILJS_CONFIG.publicKey &&
+      EMAILJS_CONFIG.serviceId &&
+      EMAILJS_CONFIG.templateId &&
+      !EMAILJS_CONFIG.publicKey.startsWith('YOUR_') &&
+      !EMAILJS_CONFIG.serviceId.startsWith('YOUR_') &&
+      !EMAILJS_CONFIG.templateId.startsWith('YOUR_') &&
+      typeof window.emailjs !== 'undefined'
+    );
+
   const copyBtn = document.getElementById('copy-email-btn');
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const text = copyBtn.dataset.copy || 'itsmedipeshg@gmail.com';
+      const text = copyBtn.dataset.copy || EMAILJS_CONFIG.recipientEmail;
       try {
         await navigator.clipboard.writeText(text);
         const old = copyBtn.textContent;
@@ -532,10 +696,16 @@
   const form = document.getElementById('contact-form');
   const feedback = document.getElementById('form-feedback');
   if (form && feedback) {
-    form.addEventListener('submit', (e) => {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitSpan = submitBtn?.querySelector('span');
+    let emailJsReady = false;
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = form.name.value.trim();
       const email = form.email.value.trim();
+      const website = (form.website?.value || '').trim();
+      const goal = form.goal?.value || 'SEO Inquiry';
       const message = form.message.value.trim();
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -545,9 +715,56 @@
         return;
       }
 
+      const templateParams = {
+        from_name: name,
+        from_email: email,
+        reply_to: email,
+        website: website || 'Not provided',
+        goal,
+        message,
+        to_email: EMAILJS_CONFIG.recipientEmail
+      };
+
+      if (isEmailJsConfigured()) {
+        try {
+          if (!emailJsReady) {
+            window.emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+            emailJsReady = true;
+          }
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitSpan) submitSpan.textContent = 'Sending...';
+          feedback.classList.remove('error');
+          feedback.textContent = 'Sending your inquiry...';
+
+          await window.emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            templateParams
+          );
+
+          feedback.classList.remove('error');
+          feedback.textContent = `Thanks ${name}! Your message has been sent directly to Dipesh. Expect a reply soon!`;
+          form.reset();
+        } catch (err) {
+          feedback.classList.add('error');
+          feedback.textContent = `Could not send automatically right now. Please email ${EMAILJS_CONFIG.recipientEmail} directly.`;
+          console.error('EmailJS error:', err);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitSpan) submitSpan.textContent = 'Request Consultation';
+        }
+        return;
+      }
+
+      // Friendly fallback until your 3 EmailJS IDs are pasted into EMAILJS_CONFIG
+      const subject = encodeURIComponent(`[Portfolio] ${goal} — ${name}`);
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${email}\nWebsite: ${website || 'Not provided'}\nGoal: ${goal}\n\n${message}`
+      );
+      const mailtoHref = `mailto:${EMAILJS_CONFIG.recipientEmail}?subject=${subject}&body=${body}`;
+
       feedback.classList.remove('error');
-      feedback.textContent = `Thanks ${name}! Your consultation request is ready. (Connect Formspree or EmailJS in app.js to receive submissions directly in your inbox.)`;
-      form.reset();
+      feedback.innerHTML = `EmailJS is ready — add your 3 keys in <code>EMAILJS_CONFIG</code> (<code>app.js</code>) for instant sending, or <a href="${mailtoHref}">send via your email app &rarr;</a>`;
     });
   }
 

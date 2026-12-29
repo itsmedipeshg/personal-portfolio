@@ -979,8 +979,60 @@ button, input, select, textarea {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   color: var(--text-muted);
+  margin-top: 6px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.compass-location {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--emerald);
   margin-top: 4px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
+  text-align: center;
+  min-height: 1em;
+}
+
+.live-compass-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(110, 212, 156, 0.1);
+  border: 1px solid rgba(110, 212, 156, 0.3);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.live-compass-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.live-compass-btn:hover {
+  background: rgba(110, 212, 156, 0.2);
+  border-color: var(--emerald);
+}
+
+.live-compass-btn.active {
+  background: rgba(224, 164, 88, 0.18);
+  border-color: var(--amber);
+  color: var(--amber-bright);
+  box-shadow: 0 0 14px rgba(224, 164, 88, 0.25);
+}
+
+.form-feedback a {
+  color: var(--amber-bright);
+  text-decoration: underline;
+  font-weight: 600;
 }
 
 .hero-stats-mini {
