@@ -156,22 +156,19 @@
   });
 
   // --------------------------------------------------------------------------
-  // 3. Interactive Compass: Live Phone Heading + GPS Location (+ Cursor Fallback)
+  // 3. Direct Live Compass Only (Phone Heading + Live GPS, No Cursor Fallback)
   // --------------------------------------------------------------------------
   const compassDial = document.getElementById('compass-dial');
   const compassNeedle = document.getElementById('compass-needle');
   const compassBearing = document.getElementById('compass-bearing');
   const compassStatus = document.getElementById('compass-status');
   const compassLocation = document.getElementById('compass-location');
-  const liveCompassBtn = document.getElementById('live-compass-btn');
-  const liveCompassLabel = document.getElementById('live-compass-label');
 
   if (compassDial && compassNeedle) {
     const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const BASECAMP = { lat: 27.7172, lon: 85.3240, label: 'Kathmandu' };
-    let liveCompassActive = false;
     let hasOrientationEvent = false;
-    let geoWatchId = null;
+    let orientationAttached = false;
     let smoothAngle = 0;
 
     const formatCardinal = (deg) => {
@@ -196,22 +193,8 @@
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
     };
 
-    // Desktop / default cursor tracking when live phone heading isn't active
-    if (!prefersReducedMotion) {
-      window.addEventListener('pointermove', (e) => {
-        if (liveCompassActive && hasOrientationEvent) return;
-        const rect = compassDial.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const angle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
-        setNeedleSmooth(angle);
-        if (compassBearing) compassBearing.textContent = formatCardinal(angle);
-      }, { passive: true });
-    }
-
     // Real hardware compass heading (iOS Safari webkitCompassHeading + Android Chrome alpha)
     const handleOrientation = (e) => {
-      if (!liveCompassActive) return;
       let heading = null;
 
       if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
@@ -231,93 +214,79 @@
       // Rotate needle counter to device heading so the amber tip stays pointing Magnetic North
       setNeedleSmooth(-heading);
       if (compassBearing) compassBearing.textContent = formatCardinal(heading);
-      if (compassStatus) compassStatus.textContent = 'Live phone compass active';
+      if (compassStatus) compassStatus.textContent = 'Live compass • pointing North';
     };
 
-    const stopLiveCompass = () => {
-      liveCompassActive = false;
-      hasOrientationEvent = false;
-      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
-      window.removeEventListener('deviceorientation', handleOrientation, true);
-      if (geoWatchId !== null && 'geolocation' in navigator) {
-        navigator.geolocation.clearWatch(geoWatchId);
-        geoWatchId = null;
+    const attachOrientation = () => {
+      if (orientationAttached || !('DeviceOrientationEvent' in window)) return;
+      orientationAttached = true;
+      if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       }
-      liveCompassBtn?.classList.remove('active');
-      liveCompassBtn?.setAttribute('aria-pressed', 'false');
-      if (liveCompassLabel) liveCompassLabel.textContent = 'Enable Live Compass';
-      if (compassStatus) compassStatus.textContent = 'Move cursor or enable live compass';
-      if (compassLocation) compassLocation.textContent = '';
+      window.addEventListener('deviceorientation', handleOrientation, true);
     };
 
-    const startLiveCompass = async () => {
-      liveCompassActive = true;
-      liveCompassBtn?.classList.add('active');
-      liveCompassBtn?.setAttribute('aria-pressed', 'true');
-      if (liveCompassLabel) liveCompassLabel.textContent = 'Disable Live Compass';
-      if (compassStatus) compassStatus.textContent = 'Requesting location & compass...';
+    const needsIosPermission =
+      typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function';
 
-      // 1. iOS 13+ requires explicit permission for DeviceOrientationEvent from a user tap
-      let orientationAllowed = true;
-      if (
-        typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function'
-      ) {
-        try {
-          const perm = await DeviceOrientationEvent.requestPermission();
-          orientationAllowed = perm === 'granted';
-        } catch {
-          orientationAllowed = false;
+    const requestIosOrientation = async () => {
+      try {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm === 'granted') {
+          attachOrientation();
+          if (compassStatus) compassStatus.textContent = 'Live compass active';
+        } else if (compassStatus) {
+          compassStatus.textContent = 'Compass sensor permission denied';
         }
-      }
-
-      if (orientationAllowed && 'DeviceOrientationEvent' in window) {
-        if ('ondeviceorientationabsolute' in window) {
-          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-        }
-        window.addEventListener('deviceorientation', handleOrientation, true);
-      }
-
-      // 2. Live GPS coordinates via Geolocation API
-      if ('geolocation' in navigator) {
-        geoWatchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            const { latitude, longitude } = pos.coords;
-            const latDir = latitude >= 0 ? 'N' : 'S';
-            const lonDir = longitude >= 0 ? 'E' : 'W';
-            const coordStr = `${Math.abs(latitude).toFixed(3)}° ${latDir} · ${Math.abs(longitude).toFixed(3)}° ${lonDir}`;
-            const toBasecamp = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
-            if (compassLocation) {
-              compassLocation.textContent = `${coordStr}  •  ${BASECAMP.label}: ${formatCardinal(toBasecamp)}`;
-            }
-            if (!hasOrientationEvent) {
-              setNeedleSmooth(toBasecamp);
-              if (compassBearing) compassBearing.textContent = formatCardinal(toBasecamp);
-              if (compassStatus) compassStatus.textContent = 'Live GPS active (rotate phone for heading)';
-            }
-          },
-          (err) => {
-            if (!hasOrientationEvent && compassStatus) {
-              compassStatus.textContent =
-                err.code === 1
-                  ? 'Location blocked — cursor mode active'
-                  : 'Waiting for GPS or phone tilt...';
-            }
-          },
-          { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
-        );
-      } else if (!orientationAllowed && compassStatus) {
-        compassStatus.textContent = 'Live sensors unavailable — cursor mode active';
+      } catch {
+        // Wait for next direct tap on the compass dial
       }
     };
 
-    liveCompassBtn?.addEventListener('click', () => {
-      if (liveCompassActive) {
-        stopLiveCompass();
-      } else {
-        startLiveCompass();
-      }
-    });
+    // Start live compass immediately where allowed (Android / Desktop)
+    if (needsIosPermission) {
+      if (compassStatus) compassStatus.textContent = 'Tap compass to start live heading';
+      compassDial.style.cursor = 'pointer';
+      compassDial.addEventListener('click', requestIosOrientation, { once: true });
+      window.addEventListener('touchstart', requestIosOrientation, { once: true, passive: true });
+    } else {
+      attachOrientation();
+    }
+
+    // Start live GPS tracking immediately on page load
+    if ('geolocation' in navigator) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const latDir = latitude >= 0 ? 'N' : 'S';
+          const lonDir = longitude >= 0 ? 'E' : 'W';
+          const coordStr = `${Math.abs(latitude).toFixed(3)}° ${latDir} · ${Math.abs(longitude).toFixed(3)}° ${lonDir}`;
+          const toBasecamp = bearingBetween(latitude, longitude, BASECAMP.lat, BASECAMP.lon);
+          if (compassLocation) {
+            compassLocation.textContent = `${coordStr}  •  ${BASECAMP.label}: ${formatCardinal(toBasecamp)}`;
+          }
+          if (!hasOrientationEvent) {
+            setNeedleSmooth(toBasecamp);
+            if (compassBearing) compassBearing.textContent = formatCardinal(toBasecamp);
+            if (compassStatus && !needsIosPermission) {
+              compassStatus.textContent = 'Live GPS active (heading toward Kathmandu)';
+            }
+          }
+        },
+        (err) => {
+          if (!hasOrientationEvent && compassStatus) {
+            compassStatus.textContent =
+              err.code === 1
+                ? 'Allow location access for live GPS'
+                : 'Awaiting live GPS / compass signal';
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+      );
+    } else if (!orientationAttached && compassStatus) {
+      compassStatus.textContent = 'Live compass requires a mobile sensor or GPS';
+    }
   }
 
   // --------------------------------------------------------------------------
