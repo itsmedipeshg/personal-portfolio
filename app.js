@@ -661,9 +661,9 @@
   // --------------------------------------------------------------------------
   // Paste your 3 EmailJS keys from https://dashboard.emailjs.com/ below:
   const EMAILJS_CONFIG = {
-    publicKey: 'YOUR_EMAILJS_PUBLIC_KEY',
-    serviceId: 'YOUR_EMAILJS_SERVICE_ID',
-    templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
+    publicKey: 'O97xzqbiBR_S9_27x',
+    serviceId: 'service_ab8fxxd',
+    templateId: 'template_tr9ubsh',
     recipientEmail: 'itsmedipeshg@gmail.com'
   };
 
