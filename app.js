@@ -173,6 +173,12 @@
   const intelUpdated = document.getElementById('intel-updated');
   const intelTitle = document.getElementById('intel-title');
   const intelSubtitle = document.getElementById('intel-subtitle');
+  const intelSeason = document.getElementById('intel-season');
+  const intelSeasonBadge = document.getElementById('intel-season-badge');
+  const intelSeasonMonth = document.getElementById('intel-season-month');
+  const intelSeasonVerdict = document.getElementById('intel-season-verdict');
+  const intelSeasonNote = document.getElementById('intel-season-note');
+  const intelSeasonBest = document.getElementById('intel-season-best');
   const intelAdvisory = document.getElementById('intel-advisory');
   const intelGrid = document.getElementById('intel-grid');
   const intelRefreshBtn = document.getElementById('intel-refresh-btn');
@@ -247,6 +253,7 @@
     let lastIntelFetch = 0;
     let latestWeather = null;
     let latestPlaceName = '';
+    let latestCountryCode = '';
 
     const formatCardinal = (deg) => {
       const norm = ((deg % 360) + 360) % 360;
@@ -332,6 +339,75 @@
       return notes.join(' ');
     };
 
+    // Research-backed "Right Time to Travel?" monthly & seasonal guide
+    const getTravelSeasonGuide = (lat, lon, countryCode, liveCurrent) => {
+      const now = new Date();
+      const monthIdx = now.getMonth(); // 0=Jan ... 11=Dec
+      const monthName = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
+      const isNepal =
+        countryCode === 'np' || (lat >= 26.2 && lat <= 30.6 && lon >= 80.0 && lon <= 88.4);
+
+      if (isNepal) {
+        const nepalByMonth = [
+          { tone: 'offpeak', badge: 'Cold Winter', verdict: 'Quiet winter — best for lower-altitude hikes', note: 'January is one of Nepal’s coldest months with heavy snow on high passes (Thorong La, Cho La). Great for crisp blue skies on lower cultural treks like Poon Hill or Kathmandu/Pokhara day hikes.', best: 'Best overall months for Nepal: Oct–Nov (Autumn) & Mar–Apr (Spring)' },
+          { tone: 'caution', badge: 'Late Winter', verdict: 'Cold & quiet — great below 3,500m', note: 'February stays cold at high elevations with lingering snow, but trails are peaceful and daytime skies are often bright and clear. Pack warm layers for chilly nights.', best: 'Peak Nepal trekking: Oct–Nov & Mar–Apr • Best for solitude: Dec–Feb' },
+          { tone: 'peak', badge: 'Peak Spring ✓', verdict: 'Yes — great time to travel & trek!', note: 'Winter chill eases and daytime weather turns stable. March opens Nepal’s famous spring trekking season with lengthening days and early rhododendron blooms.', best: 'Spring peak: Mar–May • Autumn peak: Late Sep–Nov' },
+          { tone: 'peak', badge: 'Peak Season ✓', verdict: 'Yes — one of the best months in Nepal!', note: 'April offers warm days, full crimson & pink rhododendron forests, clear mornings, and prime conditions across EBC, Annapurna, Langtang, and high climbs.', best: 'Top months for Nepal: October & April' },
+          { tone: 'caution', badge: 'Late Spring', verdict: 'Good for early starts & high expeditions', note: 'May brings warmer temperatures and afternoon haze/pre-monsoon clouds at lower elevations, while remaining popular for high-altitude mountaineering.', best: 'Clearer skies: Oct–Nov • Next rain-shadow peak: Jun–Aug (Mustang/Dolpo)' },
+          { tone: 'offpeak', badge: 'Monsoon Begins', verdict: 'Caution — head to rain-shadow regions', note: 'Monsoon typically arrives mid-June with humid air, heavy showers, and leeches on popular trails. Classic routes get wet; Upper Mustang, Dolpo, and Nar Phu stay dry.', best: 'Classic treks: Oct–Nov & Mar–Apr • Summer option: Upper Mustang / Dolpo' },
+          { tone: 'offpeak', badge: 'Peak Monsoon', verdict: 'Off-season for classic Nepal treks', note: 'July brings frequent heavy rain, cloudy views, muddy trails, and flight/road delays. Stick to lush valley sightseeing or arid rain-shadow treks like Upper Mustang & Dolpo.', best: 'Best classic window: Sep (late)–Nov & Mar–May' },
+          { tone: 'offpeak', badge: 'Peak Monsoon', verdict: 'Off-season — stick to rain-shadow treks', note: 'August remains wet and cloudy across most Himalayan routes, though waterfalls and terraced fields are lush. Upper Mustang, Dolpo & Nar Phu are the prime summer options.', best: 'Clear skies return in late September through November' },
+          { tone: 'peak', badge: 'Shoulder → Peak', verdict: 'Great from late September onward!', note: 'Early September can still see fading monsoon rain, while late September clears into intensely green valleys, crisp air, and the start of peak autumn trekking.', best: 'Peak autumn: October–November • Spring: March–May' },
+          { tone: 'peak', badge: 'Absolute Peak ✓', verdict: 'Yes — the #1 month to visit Nepal!', note: 'October delivers post-monsoon crystal-clear Himalayan views, highly stable weather, pleasant daytime temps, and Dashain/Tihar festival energy. Trails are busiest.', best: 'Book early in October • Quieter peak alternative: November & March' },
+          { tone: 'peak', badge: 'Peak Autumn ✓', verdict: 'Yes — ideal skies with fewer crowds!', note: 'November stays remarkably dry and clear with crisp Himalayan panoramas and thinning crowds — just pack warmer down layers as night temps drop fast at altitude.', best: 'Best overall months for Nepal: Oct–Nov & Mar–Apr' },
+          { tone: 'caution', badge: 'Early Winter', verdict: 'Good for crisp, quiet low-altitude trips', note: 'December begins with deeply blue, crystal-clear skies and empty trails. Great for Poon Hill, Langtang lower routes & Kathmandu/Pokhara; nights drop below freezing up high.', best: 'Classic peak season: Oct–Nov & Mar–Apr • Best quiet window: Early Dec' }
+        ];
+        return { month: `${monthName} • NEPAL`, ...nepalByMonth[monthIdx] };
+      }
+
+      // General research-based season guidance anywhere else on Earth (hemisphere + live weather)
+      const isTropical = Math.abs(lat) < 23.5;
+      const isNorth = lat >= 0;
+      const seasonMapN = ['Winter', 'Winter', 'Spring', 'Spring', 'Spring', 'Summer', 'Summer', 'Summer', 'Autumn', 'Autumn', 'Autumn', 'Winter'];
+      const seasonMapS = ['Summer', 'Summer', 'Autumn', 'Autumn', 'Autumn', 'Winter', 'Winter', 'Winter', 'Spring', 'Spring', 'Spring', 'Summer'];
+      const seasonName = isTropical ? 'Tropical Season' : (isNorth ? seasonMapN[monthIdx] : seasonMapS[monthIdx]);
+
+      const rainNow = liveCurrent && (liveCurrent.precipitation > 0 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(liveCurrent.weather_code));
+      const extremeCold = liveCurrent && liveCurrent.temperature_2m <= 2;
+      const extremeHeat = liveCurrent && liveCurrent.temperature_2m >= 34;
+
+      if (rainNow) {
+        return {
+          month: `${monthName} • ${seasonName.toUpperCase()}`,
+          tone: 'offpeak',
+          badge: 'Wet Conditions',
+          verdict: 'Weather caution for outdoor travel right now',
+          note: `Active precipitation is detected near your location during ${seasonName.toLowerCase()}. Check local forecasts and pack waterproof gear before heading out.`,
+          best: isTropical ? 'Typical dry windows vary locally — check shoulder/dry months.' : `Typically most comfortable in ${isNorth ? 'Spring (Apr–Jun) & Autumn (Sep–Oct)' : 'Autumn (Mar–May) & Spring (Sep–Nov)'}.`
+        };
+      }
+      if (extremeCold || extremeHeat) {
+        return {
+          month: `${monthName} • ${seasonName.toUpperCase()}`,
+          tone: 'caution',
+          badge: extremeCold ? 'Cold Season' : 'Hot Season',
+          verdict: `Go prepared — ${extremeCold ? 'very cold' : 'very hot'} right now`,
+          note: `Current live conditions in your area are ${Math.round(liveCurrent.temperature_2m)}°C. Plan outdoor hikes during the mildest daylight hours with appropriate ${extremeCold ? 'insulated layers' : 'hydration & sun shade'}.`,
+          best: `Generally mildest in ${isNorth ? 'Spring (Apr–Jun) & Autumn (Sep–Oct)' : 'Autumn (Mar–May) & Spring (Sep–Nov)'}.`
+        };
+      }
+      return {
+        month: `${monthName} • ${seasonName.toUpperCase()}`,
+        tone: 'peak',
+        badge: 'Good Time ✓',
+        verdict: `Looks like a good window to explore!`,
+        note: liveCurrent
+          ? `Live weather in your area is ${Math.round(liveCurrent.temperature_2m)}°C (${wmoLabel(liveCurrent.weather_code)}) during ${seasonName.toLowerCase()} — favorable for sightseeing, day hikes, and outdoor travel.`
+          : `Checking live local weather to fine-tune your ${seasonName.toLowerCase()} travel recommendation.`,
+        best: isTropical ? 'Dry shoulder months usually offer the clearest trails & visibility.' : `Top shoulder windows here: ${isNorth ? 'Apr–Jun & Sep–Oct' : 'Mar–May & Sep–Nov'}.`
+      };
+    };
+
     const renderIntel = () => {
       if (!intelGrid || !lastCoords) return;
       const { latitude, longitude, accuracy, altitude: gpsAlt } = lastCoords;
@@ -354,6 +430,18 @@
 
       const c = latestWeather?.current;
       const d = latestWeather?.daily;
+
+      // Render top "Is Now the Right Time to Travel?" card first!
+      const season = getTravelSeasonGuide(latitude, longitude, latestCountryCode, c);
+      if (intelSeason) {
+        intelSeason.hidden = false;
+        intelSeason.className = `intel-season${season.tone !== 'peak' ? ` tone-${season.tone}` : ''}`;
+        if (intelSeasonBadge) intelSeasonBadge.textContent = season.badge;
+        if (intelSeasonMonth) intelSeasonMonth.textContent = season.month;
+        if (intelSeasonVerdict) intelSeasonVerdict.textContent = season.verdict;
+        if (intelSeasonNote) intelSeasonNote.textContent = season.note;
+        if (intelSeasonBest) intelSeasonBest.textContent = season.best;
+      }
       const tiles = [
         { label: 'ALTITUDE / ELEVATION', val: elevM !== null ? `${elevM.toLocaleString()} m` : '—', sub: elevFt !== null ? `${elevFt.toLocaleString()} ft` : 'Fetching DEM...' },
         { label: 'LIVE HEADING', val: currentHeading !== null ? formatCardinal(currentHeading) : '—', sub: hasOrientationEvent ? 'Phone Magnetometer' : 'Rotate phone for live N' },
@@ -406,6 +494,7 @@
         if (geoRes.status === 'fulfilled' && geoRes.value.ok) {
           const g = await geoRes.value.json();
           const addr = g.address || {};
+          latestCountryCode = (addr.country_code || '').toLowerCase();
           latestPlaceName = [addr.city || addr.town || addr.village || addr.municipality || addr.county, addr.country]
             .filter(Boolean)
             .join(', ');
@@ -523,14 +612,33 @@
       );
     };
 
-    // Start live sensors immediately on Android / Desktop
+    // Silently collect GPS ONLY if location permission is ALREADY granted (never nag on load!)
     if (needsIosPermission) {
       if (compassStatus) compassStatus.textContent = 'Tap compass to activate live heading';
-      window.addEventListener('touchstart', requestIosOrientation, { once: true, passive: true });
     } else {
       attachOrientation();
     }
-    startGps(false);
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((status) => {
+          if (status.state === 'granted') {
+            startGps(false);
+          } else if (compassStatus && !hasOrientationEvent) {
+            compassStatus.textContent = 'Tap to check altitude, weather & season';
+          }
+          status.addEventListener?.('change', () => {
+            if (status.state === 'granted') startGps(false);
+          });
+        })
+        .catch(() => {
+          if (compassStatus && !hasOrientationEvent) {
+            compassStatus.textContent = 'Tap to check altitude, weather & season';
+          }
+        });
+    } else if (compassStatus && !hasOrientationEvent) {
+      compassStatus.textContent = 'Tap to check altitude, weather & season';
+    }
 
     const openIntelModal = async () => {
       await requestIosOrientation();

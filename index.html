@@ -293,7 +293,7 @@
                   <line x1="130" y1="19" x2="130" y2="30" stroke="#f2c47d" stroke-width="2.2" stroke-linecap="round" />
                 </svg>
 
-                <span class="dial-caption" id="compass-status">Connecting live compass &amp; GPS&hellip;</span>
+                <span class="dial-caption" id="compass-status">Tap for live compass &amp; weather</span>
                 <span class="compass-location" id="compass-location"></span>
                 <button type="button" class="intel-trigger-btn" id="open-intel-btn">
                   <span>Full Altitude &amp; Weather</span>
@@ -1316,6 +1316,16 @@
       </div>
       <h3 id="intel-title">Finding your exact spot&hellip;</h3>
       <p class="modal-lead" id="intel-subtitle">Allow location access to read real-time altitude, weather, wind, pressure, UV index, daylight hours, and heading toward Kathmandu.</p>
+
+      <div class="intel-season" id="intel-season" hidden>
+        <div class="season-head">
+          <span class="season-badge" id="intel-season-badge">Peak Season</span>
+          <span class="mono-label" id="intel-season-month">DEC</span>
+        </div>
+        <strong id="intel-season-verdict">Is this the right time to travel?</strong>
+        <p id="intel-season-note"></p>
+        <span class="season-best" id="intel-season-best"></span>
+      </div>
 
       <div class="intel-advisory" id="intel-advisory" hidden></div>
 
