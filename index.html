@@ -27,8 +27,9 @@
   <!-- Canonical URL -->
   <link rel="canonical" href="https://dipeshghimire3.com.np/" />
 
-  <!-- Inline Pine-Compass Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307120e'/%3E%3Cpath d='M32 10L44 30h-6l10 16H16l10-16h-6L32 10z' fill='%235ac18e'/%3E%3Crect x='29.5' y='46' width='5' height='8' rx='1' fill='%23e0a458'/%3E%3Ccircle cx='32' cy='10' r='2.5' fill='%23f2c47d'/%3E%3C/svg%3E" />
+  <!-- Custom Personal Symbol Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/dipesh-logo.svg" />
+  <link rel="apple-touch-icon" href="assets/dipesh-logo.svg" />
 
   <!-- Editorial & Technical Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,9 +144,26 @@
     <div class="container nav-inner">
       <a href="#the-search-begins" class="brand" aria-label="Home — Dipesh Ghimire SEO Portfolio">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none">
-            <path d="M18 4L28 20H23L30 30H6L13 20H8L18 4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-            <circle cx="18" cy="4" r="2" fill="#e0a458" />
+          <svg viewBox="0 0 120 120" fill="none" class="brand-logo-svg">
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <!-- Triangle -->
+              <path d="M35 28 L82 36 L47 68 Z" stroke="var(--emerald)" stroke-width="4.4" />
+              <!-- Crescent Moon -->
+              <path d="M27 11 C31 19 26 29 14 29 C24 33 36 26 33 14 C32 11.5 29.5 10 27 11 Z" fill="var(--text-primary)" />
+              <!-- Sun Arc & 7 Rays -->
+              <path d="M77 28 A10.5 10.5 0 1 1 79 44" stroke="var(--amber-bright)" stroke-width="3.8" />
+              <g stroke="var(--amber-bright)" stroke-width="3">
+                <line x1="78" y1="22" x2="73" y2="14" />
+                <line x1="86" y1="20" x2="86" y2="12" />
+                <line x1="94" y1="23" x2="99" y2="16" />
+                <line x1="99" y1="30" x2="107" y2="28" />
+                <line x1="99" y1="38" x2="108" y2="39" />
+                <line x1="95" y1="45" x2="101" y2="52" />
+                <line x1="87" y1="49" x2="86" y2="57" />
+              </g>
+              <!-- Flowing Spiral Trail -->
+              <path d="M55 48 C59 44 52 40 46 42 C38 45 34 55 37 64 C40 73 45 81 36 90 C28 98 30 106 22 112" stroke="var(--text-primary)" stroke-width="4" />
+            </g>
           </svg>
         </span>
         <span class="brand-text">
@@ -1043,7 +1061,26 @@
         </div>
 
         <footer class="site-footer">
-          <p>&copy; <span id="year">2026</span> Dipesh Ghimire &mdash; Kathmandu, Nepal &bull; Built for humans, structured for crawlers.</p>
+          <p class="footer-brand">
+            <svg viewBox="0 0 120 120" fill="none" class="footer-logo-svg" aria-hidden="true">
+              <g stroke-linecap="round" stroke-linejoin="round">
+                <path d="M35 28 L82 36 L47 68 Z" stroke="var(--emerald)" stroke-width="4.6" />
+                <path d="M27 11 C31 19 26 29 14 29 C24 33 36 26 33 14 C32 11.5 29.5 10 27 11 Z" fill="var(--text-primary)" />
+                <path d="M77 28 A10.5 10.5 0 1 1 79 44" stroke="var(--amber-bright)" stroke-width="4" />
+                <g stroke="var(--amber-bright)" stroke-width="3.2">
+                  <line x1="78" y1="22" x2="73" y2="14" />
+                  <line x1="86" y1="20" x2="86" y2="12" />
+                  <line x1="94" y1="23" x2="99" y2="16" />
+                  <line x1="99" y1="30" x2="107" y2="28" />
+                  <line x1="99" y1="38" x2="108" y2="39" />
+                  <line x1="95" y1="45" x2="101" y2="52" />
+                  <line x1="87" y1="49" x2="86" y2="57" />
+                </g>
+                <path d="M55 48 C59 44 52 40 46 42 C38 45 34 55 37 64 C40 73 45 81 36 90 C28 98 30 106 22 112" stroke="var(--text-primary)" stroke-width="4.2" />
+              </g>
+            </svg>
+            <span>&copy; <span id="year">2026</span> Dipesh Ghimire &mdash; Kathmandu, Nepal &bull; Built for humans, structured for crawlers.</span>
+          </p>
           <a href="#the-search-begins" class="back-top">Back to Summit &uarr;</a>
         </footer>
       </div>
