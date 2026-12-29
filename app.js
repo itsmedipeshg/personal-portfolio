@@ -1088,6 +1088,7 @@
       e.preventDefault();
       const name = form.name.value.trim();
       const email = form.email.value.trim();
+      const phone = (form.phone?.value || '').trim();
       const website = (form.website?.value || '').trim();
       const goal = form.goal?.value || 'SEO Inquiry';
       const message = form.message.value.trim();
@@ -1099,13 +1100,16 @@
         return;
       }
 
+      const fullMessage = phone ? `Phone / WhatsApp: ${phone}\n\n${message}` : message;
+
       const templateParams = {
         from_name: name,
         from_email: email,
+        from_phone: phone || 'Not provided',
         reply_to: email,
         website: website || 'Not provided',
         goal,
-        message,
+        message: fullMessage,
         to_email: EMAILJS_CONFIG.recipientEmail
       };
 
@@ -1143,7 +1147,7 @@
       // Friendly fallback until your 3 EmailJS IDs are pasted into EMAILJS_CONFIG
       const subject = encodeURIComponent(`[Portfolio] ${goal} — ${name}`);
       const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\nWebsite: ${website || 'Not provided'}\nGoal: ${goal}\n\n${message}`
+        `Name: ${name}\nEmail: ${email}\nPhone / WhatsApp: ${phone || 'Not provided'}\nWebsite: ${website || 'Not provided'}\nGoal: ${goal}\n\n${message}`
       );
       const mailtoHref = `mailto:${EMAILJS_CONFIG.recipientEmail}?subject=${subject}&body=${body}`;
 
@@ -1250,18 +1254,22 @@
       applyScene(matched, silent);
     };
 
+    const WHATSAPP_URL =
+      'https://wa.me/9779861168261?text=Hi%20Dipesh%2C%20I%20visited%20dipeshghimire3.com.np%20and%20would%20like%20to%20discuss%20SEO%20%2F%20AI%20Visibility.';
+
+    const openWhatsAppFromTrekker = () => {
+      showBubble('Opening WhatsApp chat...', true, 2400);
+      window.open(WHATSAPP_URL, '_blank', 'noopener,noreferrer');
+    };
+
     trekkerActor.addEventListener('click', (e) => {
       e.stopPropagation();
-      const text = tips[tipIdx % tips.length];
-      tipIdx += 1;
-      showBubble(text, true, 3000);
+      openWhatsAppFromTrekker();
     });
     trekkerActor.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        const text = tips[tipIdx % tips.length];
-        tipIdx += 1;
-        showBubble(text, true, 3000);
+        openWhatsAppFromTrekker();
       }
     });
 
@@ -1433,7 +1441,7 @@
       trekkerActor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
     }
 
-    // Friendly welcome tip shortly after page load
-    setTimeout(() => showBubble('Scanning search intent ahead...', false, 3000), 1600);
+    // Friendly welcome tip hinting WhatsApp chat
+    setTimeout(() => showBubble('Tap me to chat on WhatsApp!', false, 3400), 1600);
   }
 })();

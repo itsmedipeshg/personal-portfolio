@@ -2382,12 +2382,34 @@ html[data-theme="warm"] .bird-flock {
 }
 
 .social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 9px 18px;
   border-radius: 999px;
   background: rgba(12, 26, 20, 0.68);
   border: 1px solid var(--border-subtle);
   font-size: 0.88rem;
   transition: all 0.25s ease;
+}
+
+.social-pill svg {
+  width: 16px;
+  height: 16px;
+}
+
+.social-pill.whatsapp-pill {
+  background: rgba(37, 211, 102, 0.14);
+  border-color: rgba(37, 211, 102, 0.45);
+  color: #6df09f;
+  font-weight: 600;
+}
+
+.social-pill.whatsapp-pill:hover {
+  background: #25d366;
+  border-color: #25d366;
+  color: #05140b;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.32);
 }
 
 .social-pill:hover {
