@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Dipesh Ghimire personal logo symbol">
+  <rect width="120" height="120" rx="28" fill="#07120e" />
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Triangle (slightly tilted, matching the original symbol) -->
+    <path d="M35 28 L82 36 L47 68 Z" stroke="#6ed49c" stroke-width="3.6" />
+
+    <!-- Crescent Moon at top-left vertex -->
+    <path d="M27 11 C31 19 26 29 14 29 C24 33 36 26 33 14 C32 11.5 29.5 10 27 11 Z" fill="#e8f3ee" stroke="#e8f3ee" stroke-width="1" />
+
+    <!-- Sun arc & 7 rays embracing top-right vertex -->
+    <path d="M77 28 A10.5 10.5 0 1 1 79 44" stroke="#f2c47d" stroke-width="3.2" />
+    <g stroke="#f2c47d" stroke-width="2.6">
+      <line x1="78" y1="22" x2="73" y2="14" />
+      <line x1="86" y1="20" x2="86" y2="12" />
+      <line x1="94" y1="23" x2="99" y2="16" />
+      <line x1="99" y1="30" x2="107" y2="28" />
+      <line x1="99" y1="38" x2="108" y2="39" />
+      <line x1="95" y1="45" x2="101" y2="52" />
+      <line x1="87" y1="49" x2="86" y2="57" />
+    </g>
+
+    <!-- Flowing spiral trail / wave emerging from inside the triangle -->
+    <path d="M55 48 C59 44 52 40 46 42 C38 45 34 55 37 64 C40 73 45 81 36 90 C28 98 30 106 22 112" stroke="#edf2ed" stroke-width="3.4" />
+  </g>
+</svg>
