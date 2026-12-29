@@ -931,9 +931,9 @@
       description: 'Clearing crawl traps, fixing indexation leaks, tuning Core Web Vitals, and building structured Schema.org foundations so search engines map every corner of your site effortlessly.',
       deliverables: [
         'Full crawl, pagination & broken-link diagnostics',
-        'Indexing, XML sitemaps & robots.txt configuration',
+        'Indexing, XML sitemaps & AI-friendly robots.txt',
         'Rich Schema (LocalBusiness, TouristTrip, Product, FAQ, HowTo)',
-        'llms.txt deployment for AI search visibility'
+        'GEO, AEO & llms.txt for AI visibility (ChatGPT, Perplexity, AI Overviews)'
       ],
       cadence: 'Weeks 1–3 Foundation Sprint'
     },
