@@ -1306,16 +1306,54 @@
       targetY = clampY(targetY);
     }, { passive: true });
 
+    let isPointerNear = false;
+    let idleTimer = null;
+
+    const resetIdlePrompt = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!trekkerLayer.classList.contains('is-hidden')) {
+          showBubble('Catch me if you can! 💬', true, 7500);
+        }
+      }, 5000);
+    };
+
+    trekkerActor.addEventListener('pointerenter', () => {
+      isPointerNear = true;
+      targetX = currentX;
+      targetY = currentY;
+      showBubble('Tap me to chat on WhatsApp!', false, 3000);
+    });
+    trekkerActor.addEventListener('pointerleave', () => {
+      isPointerNear = false;
+    });
+
     window.addEventListener('pointermove', (e) => {
       hasPointer = true;
       pointerX = e.clientX;
       pointerY = e.clientY;
-      // Trail comfortably beside the cursor so he roams the whole page without blocking clicks
-      const offsetX = e.clientX > currentX + actorW / 2 ? -86 : 86;
-      const offsetY = 18;
+      resetIdlePrompt();
+
+      const centerX = currentX + actorW / 2;
+      const centerY = currentY + actorH / 2;
+      const distToMouse = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+
+      // Stand still when the cursor gets near so he NEVER runs away from clicks!
+      if (isPointerNear || distToMouse < 115) {
+        targetX = currentX;
+        targetY = currentY;
+        return;
+      }
+
+      // When moving far away, walk smoothly toward the pointer's side
+      const offsetX = e.clientX > centerX ? -78 : 78;
       targetX = clampX(e.clientX - actorW / 2 + offsetX);
-      targetY = clampY(e.clientY - actorH * 0.45 + offsetY);
+      targetY = clampY(e.clientY - actorH * 0.45 + 16);
     }, { passive: true });
+
+    window.addEventListener('keydown', resetIdlePrompt, { passive: true });
+    window.addEventListener('touchstart', resetIdlePrompt, { passive: true });
+    resetIdlePrompt();
 
     // Switch story action mode as user scrolls + fast-scroll sprint detection
     let lastScrollY = window.scrollY;
@@ -1353,6 +1391,7 @@
       }
 
       detectSection(false);
+      resetIdlePrompt();
       if (hasPointer && window.matchMedia('(pointer: fine)').matches) return;
       // On touch/mobile without pointer, meander across a gentle diagonal path as you scroll
       const docH = document.documentElement.scrollHeight - window.innerHeight;
@@ -1441,7 +1480,7 @@
       trekkerActor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
     }
 
-    // Friendly welcome tip hinting WhatsApp chat
-    setTimeout(() => showBubble('Tap me to chat on WhatsApp!', false, 3400), 1600);
+    // Friendly welcome stays subtle; idle prompt fires after 5s of stillness
+    resetIdlePrompt();
   }
 })();
