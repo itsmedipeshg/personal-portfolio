@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — Dipesh Ghimire</title>
+  <meta name="description" content="Notes on Technical SEO, GEO (Generative Engine Optimization), AEO, llms.txt, and practical digital marketing by Dipesh Ghimire." />
+  <link rel="canonical" href="https://dipeshghimire3.com.np/blog.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/dipesh-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="editorial.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <img src="assets/dipesh-logo-light.svg" alt="" width="32" height="32" />
+        <span class="brand-name">Dipesh Ghimire</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Me</a></li>
+          <li><a href="portfolio.html" class="nav-link">Portfolio</a></li>
+          <li><a href="blog.html" class="nav-link active">Blog</a></li>
+          <li><a href="personal-space.html" class="nav-link nav-link-space"><span class="space-dot" aria-hidden="true"></span> Personal Space</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <div class="container narrow">
+        <span class="label label-forest">Blog &amp; Field Notes</span>
+        <h1 class="page-title">Honest writing on <em>SEO, GEO</em> &amp; search.</h1>
+        <p class="lead">Short practical notes from real client audits, schema setups, and the shift toward AI-assisted search. For travel stories and trail logs, head to <a href="personal-space.html" style="color: var(--forest); text-decoration: underline;">My Personal Space</a>.</p>
+      </div>
+    </section>
+
+    <section class="band band-alt">
+      <div class="container narrow">
+        <!-- Welcome Post -->
+        <article class="post-card">
+          <div class="post-meta">
+            <span>DECEMBER 2026</span>
+            <span>&bull;</span>
+            <span>WELCOME NOTE</span>
+            <span>&bull;</span>
+            <span>2 MIN READ</span>
+          </div>
+          <h2 class="post-title">Why I started writing down what actually works in SEO &amp; AI search.</h2>
+          <div class="post-body">
+            <p>
+              Most SEO writing repeats the same checklists. In practice, the biggest wins usually come from unglamorous things: discovering a broken blog pagination link hiding months of posts, fixing orphaned URLs, structuring clear <code>TouristTrip</code> or <code>LocalBusiness</code> schema, and making sure modern AI crawlers can actually read your site with a clean <code>robots.txt</code> and <code>llms.txt</code>.
+            </p>
+            <p>
+              This blog is where I&rsquo;ll publish concise case breakdowns, GEO / AEO experiments, and technical audit notes as I test them across real travel, SaaS, hospitality, healthcare, and banking websites in Nepal and beyond.
+            </p>
+          </div>
+          <div class="tag-row" style="margin-top: 14px;">
+            <span class="tag">Technical SEO</span>
+            <span class="tag tag-amber">GEO / AEO</span>
+            <span class="tag">llms.txt</span>
+          </div>
+        </article>
+
+        <!-- Reusable Template Slot for Future Articles -->
+        <div class="template-box">
+          <span class="label">Next Post Slot &bull; Ready to Edit</span>
+          <h3>Duplicate the <code>&lt;article class="post-card"&gt;</code> block above</h3>
+          <p>To publish a new blog post anytime, just copy the article block in <code>blog.html</code> (or send me your draft/notes and I&rsquo;ll format, add <code>BlogPosting</code> schema, and push it live to GitHub &amp; Vercel!).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/dipesh-logo-light.svg" alt="" width="22" height="22" />
+        <span>&copy; <span id="year">2026</span> Dipesh Ghimire &bull; Kathmandu, Nepal</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About Me</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="cv.html">CV</a>
+        <a href="personal-space.html">Personal Space</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>
