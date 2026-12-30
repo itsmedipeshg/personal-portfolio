@@ -1,0 +1,96 @@
+{
+  "profile": {
+    "name": "Dipesh Ghimire",
+    "eyebrow": "Kathmandu, Nepal • SEO & Digital Marketing",
+    "heroTitleHtml": "Helping websites earn <em>clear, lasting</em> search visibility.",
+    "heroLead": "I'm Dipesh Ghimire, a Jr. SEO Analyst at Delta Creation and independent SEO specialist working on technical audits, content strategy, structured schema, GEO / AEO, and llms.txt AI visibility.",
+    "roleMeta": "Jr. SEO Analyst & Freelancer",
+    "focusMeta": "Travel, SaaS, Healthcare, Hospitality & Banking",
+    "educationMeta": "BIM, KIST College",
+    "email": "itsmedipeshg@gmail.com",
+    "phone": "+977 9861168261",
+    "whatsappNumber": "9779861168261",
+    "location": "Kathmandu, Nepal",
+    "linkedin": "https://www.linkedin.com/in/dipesh-ghimire-ba5018355",
+    "github": "https://github.com/itsmedipeshg"
+  },
+  "projects": [
+    {
+      "id": "nepal-footprint",
+      "title": "Nepal Footprint Holiday",
+      "category": "travel",
+      "period": "2026 – Present",
+      "subtitle": "6 Months • nepalfootprintholiday.com",
+      "summary": "Ongoing freelance SEO for Nepal trekking and expedition packages. Diagnosed and fixed a broken blog pagination bug hiding newer posts, cleaned up orphaned pages and broken internal links, implemented 6 rich schema types, and deployed llms.txt.",
+      "tags": ["Pagination Fix", "TouristTrip Schema", "Content Refresh", "llms.txt / GEO"],
+      "challenge": "A broken blog pagination system was hiding newer trekking posts from both visitors and search engines, alongside orphaned pages, broken internal links, and pricing inconsistencies that reduced crawlability and user trust.",
+      "actions": [
+        "Identified and resolved the broken blog pagination system to restore visibility of newer posts",
+        "Audited and fixed orphaned pages, broken internal links, and pricing inconsistencies",
+        "Optimized and refreshed older trekking & expedition content targeting high-intent Nepal package keywords",
+        "Implemented TravelAgency/LocalBusiness, Product/TouristTrip (with ratings), FAQ, HowTo, and Breadcrumb schema",
+        "Configured robots.txt and deployed llms.txt to strengthen AI-driven search visibility"
+      ]
+    },
+    {
+      "id": "drivingdesk",
+      "title": "Drivingdesk",
+      "category": "saas",
+      "period": "2025",
+      "subtitle": "6 Months • drivingdesk.com",
+      "summary": "Developed the complete 0→1 SEO launch strategy for a new SaaS booking platform — covering keyword research for service & landing pages, booking-intent content, analytics setup, indexing, and XML sitemaps.",
+      "tags": ["Launch Strategy", "SaaS SEO", "Analytics Setup"],
+      "challenge": "Launching a brand-new SaaS domain meant zero historical search equity, no analytics/indexing foundation, and no structured content roadmap for booking-related queries.",
+      "actions": [
+        "Developed the launch SEO strategy for the new website",
+        "Conducted keyword research across service pages, landing pages, and booking-related queries",
+        "Authored SEO-friendly articles and service content with clean on-page structure",
+        "Set up technical SEO foundations including analytics, indexing, and XML sitemap configuration",
+        "Planned a sustainable long-term content strategy for compounding organic traffic"
+      ]
+    },
+    {
+      "id": "himalayan-glory",
+      "title": "Himalayan Glory Travels & Tours",
+      "category": "travel",
+      "period": "2024 – 2025",
+      "subtitle": "Travel & Tours • travelhimalayan.com",
+      "summary": "Led complete on-page and technical SEO focused on Kailash Mansarovar Yatra content — high-intent travel articles, metadata CTR improvements, internal linking, indexing checks, and mobile usability.",
+      "tags": ["On-Page SEO", "Technical Audit", "Mobile UX"],
+      "challenge": "Competitive pilgrimage and Himalayan travel queries required deeper topical relevance, cleaner internal linking, stronger metadata CTR, and smoother mobile usability.",
+      "actions": [
+        "Performed keyword research for travel packages and destination-based queries",
+        "Wrote SEO-optimized travel articles targeting high-intent Kailash Mansarovar Yatra searches",
+        "Structured blog content with proper headings, internal links, and natural keyword placement",
+        "Optimized meta titles and descriptions to improve click-through rates",
+        "Completed indexing, sitemap, crawlability, and mobile usability checks while tracking trends in Search Console"
+      ]
+    }
+  ],
+  "blogPosts": [
+    {
+      "id": "welcome-seo-ai-search",
+      "date": "DECEMBER 2026",
+      "category": "WELCOME NOTE",
+      "readTime": "2 MIN READ",
+      "title": "Why I started writing down what actually works in SEO & AI search.",
+      "body": "Most SEO writing repeats the same checklists. In practice, the biggest wins usually come from unglamorous things: discovering a broken blog pagination link hiding months of posts, fixing orphaned URLs, structuring clear TouristTrip or LocalBusiness schema, and making sure modern AI crawlers can actually read your site with a clean robots.txt and llms.txt.\n\nThis blog is where I'll publish concise case breakdowns, GEO / AEO experiments, and technical audit notes as I test them across real travel, SaaS, hospitality, healthcare, and banking websites in Nepal and beyond.",
+      "tags": ["Technical SEO", "GEO / AEO", "llms.txt"]
+    }
+  ],
+  "travelStories": [
+    {
+      "id": "first-trail-entry",
+      "badge": "Welcome Note",
+      "date": "DEC 2026",
+      "title": "First Entry — Why I Keep a Separate Space for Trails",
+      "summary": "Work pages stay calm and simple; this corner stays dark, wild, and curious. Whenever I finish a hike, gravel ride, or camp around Nepal, I'll document the route, elevation, weather, and lessons right here.",
+      "altitude": "Hiking",
+      "distance": "Trekking",
+      "season": "Camping",
+      "altitudeLabel": "Day Trails",
+      "distanceLabel": "Himalayas",
+      "seasonLabel": "Night Skies"
+    }
+  ]
+}
