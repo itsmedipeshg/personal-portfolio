@@ -22,8 +22,13 @@
       "period": "2026 – Present",
       "subtitle": "6 Months • nepalfootprintholiday.com",
       "summary": "Ongoing freelance SEO for Nepal trekking and expedition packages. Diagnosed and fixed a broken blog pagination bug hiding newer posts, cleaned up orphaned pages and broken internal links, implemented 6 rich schema types, and deployed llms.txt.",
-      "tags": ["Pagination Fix", "TouristTrip Schema", "Content Refresh", "llms.txt / GEO"],
       "challenge": "A broken blog pagination system was hiding newer trekking posts from both visitors and search engines, alongside orphaned pages, broken internal links, and pricing inconsistencies that reduced crawlability and user trust.",
+      "tags": [
+        "Pagination Fix",
+        "TouristTrip Schema",
+        "Content Refresh",
+        "llms.txt / GEO"
+      ],
       "actions": [
         "Identified and resolved the broken blog pagination system to restore visibility of newer posts",
         "Audited and fixed orphaned pages, broken internal links, and pricing inconsistencies",
@@ -39,8 +44,12 @@
       "period": "2025",
       "subtitle": "6 Months • drivingdesk.com",
       "summary": "Developed the complete 0→1 SEO launch strategy for a new SaaS booking platform — covering keyword research for service & landing pages, booking-intent content, analytics setup, indexing, and XML sitemaps.",
-      "tags": ["Launch Strategy", "SaaS SEO", "Analytics Setup"],
       "challenge": "Launching a brand-new SaaS domain meant zero historical search equity, no analytics/indexing foundation, and no structured content roadmap for booking-related queries.",
+      "tags": [
+        "Launch Strategy",
+        "SaaS SEO",
+        "Analytics Setup"
+      ],
       "actions": [
         "Developed the launch SEO strategy for the new website",
         "Conducted keyword research across service pages, landing pages, and booking-related queries",
@@ -56,8 +65,12 @@
       "period": "2024 – 2025",
       "subtitle": "Travel & Tours • travelhimalayan.com",
       "summary": "Led complete on-page and technical SEO focused on Kailash Mansarovar Yatra content — high-intent travel articles, metadata CTR improvements, internal linking, indexing checks, and mobile usability.",
-      "tags": ["On-Page SEO", "Technical Audit", "Mobile UX"],
       "challenge": "Competitive pilgrimage and Himalayan travel queries required deeper topical relevance, cleaner internal linking, stronger metadata CTR, and smoother mobile usability.",
+      "tags": [
+        "On-Page SEO",
+        "Technical Audit",
+        "Mobile UX"
+      ],
       "actions": [
         "Performed keyword research for travel packages and destination-based queries",
         "Wrote SEO-optimized travel articles targeting high-intent Kailash Mansarovar Yatra searches",
@@ -75,7 +88,11 @@
       "readTime": "2 MIN READ",
       "title": "Why I started writing down what actually works in SEO & AI search.",
       "body": "Most SEO writing repeats the same checklists. In practice, the biggest wins usually come from unglamorous things: discovering a broken blog pagination link hiding months of posts, fixing orphaned URLs, structuring clear TouristTrip or LocalBusiness schema, and making sure modern AI crawlers can actually read your site with a clean robots.txt and llms.txt.\n\nThis blog is where I'll publish concise case breakdowns, GEO / AEO experiments, and technical audit notes as I test them across real travel, SaaS, hospitality, healthcare, and banking websites in Nepal and beyond.",
-      "tags": ["Technical SEO", "GEO / AEO", "llms.txt"]
+      "tags": [
+        "Technical SEO",
+        "GEO / AEO",
+        "llms.txt"
+      ]
     }
   ],
   "travelStories": [
