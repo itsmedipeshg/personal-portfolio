@@ -157,6 +157,107 @@
       line-height: 1.55;
     }
     .gh-note ol { margin: 8px 0 0; padding-left: 18px; }
+    .auth-gate {
+      width: min(460px, calc(100% - 32px));
+      margin: clamp(48px, 10vh, 110px) auto 64px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 34px 30px 28px;
+      box-shadow: 0 20px 48px rgba(24, 22, 18, 0.08);
+    }
+    .auth-gate[hidden],
+    .admin-shell[hidden] { display: none; }
+    .auth-gate h1 {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 500;
+      margin: 6px 0 8px;
+    }
+    .auth-gate > p {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+    .auth-error {
+      margin: 0 0 16px;
+      padding: 10px 13px;
+      border-radius: var(--radius);
+      border: 1px solid #d49a93;
+      background: #fbeeed;
+      color: #7a231b;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .auth-error[hidden] { display: none; }
+    .auth-setup {
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid #e2cfa9;
+      background: var(--amber-tint);
+      color: var(--ink-soft);
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .auth-setup[hidden] { display: none; }
+    .auth-setup code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap input {
+      width: 100%;
+      padding-right: 64px;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .pw-toggle:hover { color: var(--ink); border-color: var(--rule-strong); }
+    .auth-submit { width: 100%; justify-content: center; margin-top: 6px; }
+    .auth-foot {
+      margin: 18px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+    }
+    .user-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2f7d58;
+    }
     .mono-sm { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted); }
     @media (max-width: 760px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -182,7 +283,45 @@
     </div>
   </header>
 
-  <main class="admin-shell">
+  <!-- Locked Sign-In Gate (shown until Vercel server verifies ID & password) -->
+  <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <span class="label label-forest">Protected CMS</span>
+    <h1 id="auth-title">Admin Sign In</h1>
+    <p id="auth-lead">Sign in with your Admin ID and password to edit or publish <code>dipeshghimire3.com.np</code>.</p>
+
+    <div class="auth-setup" id="auth-setup" hidden>
+      <strong>First-time Vercel setup required:</strong><br />
+      Go to <strong>Vercel &rarr; Project &rarr; Settings &rarr; Environment Variables</strong> and add:
+      <ul style="margin:6px 0 0; padding-left:18px;">
+        <li><code>ADMIN_ID</code> &mdash; your private login ID</li>
+        <li><code>ADMIN_PASSWORD</code> &mdash; your strong password</li>
+        <li><code>ADMIN_SESSION_SECRET</code> &mdash; any long random string</li>
+        <li><code>GITHUB_TOKEN</code> &mdash; optional (lets you publish without pasting a token in the browser)</li>
+      </ul>
+      Then redeploy once in Vercel to activate sign-in.
+    </div>
+
+    <p class="auth-error" id="auth-error" role="alert" hidden></p>
+
+    <form id="auth-form" autocomplete="on">
+      <div class="field">
+        <label for="auth-id">Admin ID</label>
+        <input id="auth-id" name="id" type="text" autocomplete="username" placeholder="Enter your Admin ID" required />
+      </div>
+      <div class="field">
+        <label for="auth-password">Password</label>
+        <div class="pw-wrap">
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary auth-submit" id="auth-submit-btn">Sign In to Admin Panel</button>
+    </form>
+
+    <p class="auth-foot">Protected server-side via signed <code>HttpOnly</code> session cookies. No passwords are stored in code or GitHub.</p>
+  </section>
+
+  <main class="admin-shell" id="admin-shell" hidden>
     <div class="admin-top">
       <div class="admin-title">
         <span class="label label-forest">Content Management System</span>
@@ -190,6 +329,7 @@
         <p>Edit your Home intro, Portfolio projects, Blog posts, and Travel Stories &mdash; then publish live to GitHub &amp; Vercel in one click.</p>
       </div>
       <div class="admin-actions">
+        <span class="user-pill" id="signed-in-pill"><span class="user-dot"></span><span id="signed-in-user">Admin</span></span>
         <button type="button" class="btn btn-outline btn-sm" id="export-btn">Export JSON</button>
         <label class="btn btn-outline btn-sm" style="cursor:pointer;">
           Import JSON
@@ -197,6 +337,7 @@
         </label>
         <button type="button" class="btn btn-outline btn-sm" id="save-draft-btn">Save Draft</button>
         <button type="button" class="btn btn-primary" id="publish-btn">Publish Live to GitHub</button>
+        <button type="button" class="btn-danger" id="logout-btn">Sign Out</button>
       </div>
     </div>
 
@@ -271,13 +412,13 @@
       </div>
 
       <div class="gh-note">
-        <strong>How live publishing works (100% free &amp; secure):</strong>
-        Your token is saved <em>only inside your own browser&rsquo;s <code>localStorage</code></em> &mdash; never committed to GitHub or visible to visitors. When you click <strong>Publish Live to GitHub</strong>, this panel commits <code>data/site-content.json</code> directly to your repo, and Vercel automatically redeploys <code>dipeshghimire3.com.np</code> in ~15 seconds.
+        <strong>Recommended (Server-Side Token in Vercel):</strong>
+        Add <code>GITHUB_TOKEN</code> (Fine-Grained token with <strong>Contents: Read and write</strong> on <code>personal-portfolio</code>) inside <strong>Vercel &rarr; Settings &rarr; Environment Variables</strong>. Then <strong>Publish Live to GitHub</strong> works automatically after your ID + password sign-in without saving any token in your browser.
         <ol>
           <li>Go to <strong>github.com &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</li>
           <li>Select repository access: <strong>Only select repositories &rarr; <code>personal-portfolio</code></strong>.</li>
           <li>Under <strong>Permissions &rarr; Repository permissions</strong>, set <strong>Contents: Read and write</strong>.</li>
-          <li>Generate the token and paste it below.</li>
+          <li>Add it as <code>GITHUB_TOKEN</code> in Vercel (or paste it below as an optional browser-only fallback).</li>
         </ol>
       </div>
 

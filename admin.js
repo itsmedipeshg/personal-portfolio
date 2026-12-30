@@ -8,11 +8,117 @@
   const DRAFT_KEY = 'dipesh-cms-draft-v1';
   const GH_KEY = 'dipesh-cms-gh-v1';
 
+  const authGate = document.getElementById('auth-gate');
+  const authForm = document.getElementById('auth-form');
+  const authIdInput = document.getElementById('auth-id');
+  const authPwInput = document.getElementById('auth-password');
+  const authSubmitBtn = document.getElementById('auth-submit-btn');
+  const authError = document.getElementById('auth-error');
+  const authSetup = document.getElementById('auth-setup');
+  const authLead = document.getElementById('auth-lead');
+  const pwToggle = document.getElementById('pw-toggle');
+  const adminShell = document.getElementById('admin-shell');
+  const signedInUser = document.getElementById('signed-in-user');
+  const logoutBtn = document.getElementById('logout-btn');
+
   const statusBar = document.getElementById('status-bar');
   const statusText = document.getElementById('status-text');
   const ghBadge = document.getElementById('gh-conn-badge');
 
   let content = { profile: {}, projects: [], blogPosts: [], travelStories: [] };
+  let serverPublishReady = false;
+  let cmsLoaded = false;
+
+  const showAuthError = (msg) => {
+    if (!authError) return;
+    if (!msg) {
+      authError.hidden = true;
+      authError.textContent = '';
+    } else {
+      authError.hidden = false;
+      authError.textContent = msg;
+    }
+  };
+
+  const showLocked = ({ setupNeeded = false, localPreview = false } = {}) => {
+    if (adminShell) adminShell.hidden = true;
+    if (authGate) authGate.hidden = false;
+    if (authSetup) authSetup.hidden = !setupNeeded;
+    if (authSubmitBtn) authSubmitBtn.disabled = setupNeeded || localPreview;
+    if (authLead) {
+      authLead.innerHTML = localPreview
+        ? 'Live server-side ID &amp; password protection runs on Vercel (<code>dipeshghimire3.com.np/admin.html</code>). Local static preview keeps this panel locked.'
+        : 'Sign in with your Admin ID and password to edit or publish <code>dipeshghimire3.com.np</code>.';
+    }
+  };
+
+  const showUnlocked = (user) => {
+    if (authGate) authGate.hidden = true;
+    if (adminShell) adminShell.hidden = false;
+    if (signedInUser) signedInUser.textContent = user || 'Admin';
+    showAuthError('');
+    if (!cmsLoaded) {
+      cmsLoaded = true;
+      loadGhForm();
+      loadLiveContent(false);
+    }
+    updateGhBadge();
+  };
+
+  pwToggle?.addEventListener('click', () => {
+    if (!authPwInput) return;
+    const isHidden = authPwInput.type === 'password';
+    authPwInput.type = isHidden ? 'text' : 'password';
+    pwToggle.textContent = isHidden ? 'Hide' : 'Show';
+    pwToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  });
+
+  authForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAuthError('');
+    const id = (authIdInput?.value || '').trim();
+    const password = authPwInput?.value || '';
+    if (!id || !password) {
+      showAuthError('Please enter both Admin ID and password.');
+      return;
+    }
+    if (authSubmitBtn) {
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Signing in...';
+    }
+    try {
+      const res = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ id, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.authenticated) {
+        if (data.configured === false && authSetup) authSetup.hidden = false;
+        showAuthError(data.error || 'Invalid Admin ID or password.');
+        return;
+      }
+      serverPublishReady = Boolean(data.serverPublishReady);
+      if (authPwInput) authPwInput.value = '';
+      showUnlocked(data.user || id);
+    } catch {
+      showAuthError('Unable to reach the login server. Make sure you are opening this on your live Vercel URL.');
+    } finally {
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = 'Sign In to Admin Panel';
+      }
+    }
+  });
+
+  logoutBtn?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/admin-logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {}
+    showLocked();
+    if (authIdInput) authIdInput.focus();
+  });
 
   const setStatus = (msg, tone = '') => {
     if (!statusBar || !statusText) return;
@@ -46,9 +152,13 @@
   const updateGhBadge = () => {
     const cfg = getGhConfig();
     if (!ghBadge) return;
-    ghBadge.textContent = cfg.token
-      ? `GitHub: Connected (${cfg.owner}/${cfg.repo})`
-      : 'GitHub: Not connected (Draft / Export mode)';
+    if (serverPublishReady) {
+      ghBadge.textContent = 'GitHub: Connected securely via Vercel Env';
+    } else if (cfg.token) {
+      ghBadge.textContent = `GitHub: Browser token (${cfg.owner}/${cfg.repo})`;
+    } else {
+      ghBadge.textContent = 'GitHub: Not connected (Draft / Export mode)';
+    }
   };
 
   // Tabs
@@ -414,14 +524,46 @@
   // Publish Live to GitHub -> Triggers Automatic Vercel Deploy!
   document.getElementById('publish-btn')?.addEventListener('click', async () => {
     syncAllFromDom();
-    const cfg = getGhConfig();
-    if (!cfg.token) {
-      document.querySelector('[data-tab="settings"]')?.click();
-      return setStatus('Connect your GitHub Fine-Grained Token in the "GitHub Connect" tab to publish live (or use Export JSON).', 'err');
-    }
-
     const publishBtn = document.getElementById('publish-btn');
     if (publishBtn) { publishBtn.disabled = true; publishBtn.textContent = 'Publishing...'; }
+
+    // Preferred path: Server-side Vercel API using session cookie + GITHUB_TOKEN env var
+    if (serverPublishReady) {
+      setStatus('Publishing data/site-content.json securely via Vercel...');
+      try {
+        const res = await fetch('/api/admin-publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ content })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          showLocked();
+          showAuthError('Your session expired. Please sign in again to publish.');
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        localStorage.removeItem(DRAFT_KEY);
+        setStatus('Published live to GitHub! Vercel will automatically update dipeshghimire3.com.np in ~15–20 seconds.', 'ok');
+      } catch (err) {
+        setStatus(`Publish failed: ${err.message}`, 'err');
+      } finally {
+        if (publishBtn) { publishBtn.disabled = false; publishBtn.textContent = 'Publish Live to GitHub'; }
+      }
+      return;
+    }
+
+    // Optional fallback: Browser-saved Fine-Grained Token (still strictly behind Admin Sign-In!)
+    const cfg = getGhConfig();
+    if (!cfg.token) {
+      if (publishBtn) { publishBtn.disabled = false; publishBtn.textContent = 'Publish Live to GitHub'; }
+      document.querySelector('[data-tab="settings"]')?.click();
+      return setStatus('Add GITHUB_TOKEN in Vercel Environment Variables (recommended) or paste a token in "GitHub Connect".', 'err');
+    }
+
     setStatus(`Publishing ${cfg.path} to ${cfg.owner}/${cfg.repo} (${cfg.branch})...`);
 
     try {
@@ -432,7 +574,6 @@
         'Content-Type': 'application/json'
       };
 
-      // Fetch current file SHA if it exists
       let sha = undefined;
       const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
       if (getRes.ok) {
@@ -491,6 +632,30 @@
     loadLiveContent(true);
   });
 
-  loadGhForm();
-  loadLiveContent(false);
+  // Check server-side session BEFORE revealing or loading CMS editor
+  const initAuth = async () => {
+    try {
+      const res = await fetch('/api/admin-session', { credentials: 'same-origin', cache: 'no-store' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        showLocked({ localPreview: true });
+        return;
+      }
+      const data = await res.json();
+      serverPublishReady = Boolean(data.serverPublishReady);
+      if (data.configured === false) {
+        showLocked({ setupNeeded: true });
+        return;
+      }
+      if (data.authenticated) {
+        showUnlocked(data.user);
+      } else {
+        showLocked();
+      }
+    } catch {
+      showLocked({ localPreview: true });
+    }
+  };
+
+  initAuth();
 })();
