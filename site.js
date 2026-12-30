@@ -189,9 +189,149 @@
     if (typeof modal.showModal === 'function') modal.showModal();
   };
 
-  document.querySelectorAll('[data-open-project]').forEach((el) => {
-    el.addEventListener('click', () => openDetail(el.dataset.openProject));
-  });
+  const esc = (str) =>
+    String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const bindProjectButtons = () => {
+    document.querySelectorAll('[data-open-project]').forEach((el) => {
+      el.addEventListener('click', () => openDetail(el.dataset.openProject));
+    });
+  };
+  bindProjectButtons();
+
+  // Live CMS Hydration from data/site-content.json (preserves static HTML for SEO crawlers!)
+  fetch(`data/site-content.json?t=${Math.floor(Date.now() / 30000)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+
+      // 1. Update Home Hero / Profile if present
+      if (data.profile) {
+        const p = data.profile;
+        const heroTitle = document.querySelector('.home-hero .display-title');
+        if (heroTitle && p.heroTitleHtml) heroTitle.innerHTML = p.heroTitleHtml;
+        const heroLead = document.querySelector('.home-hero .lead');
+        if (heroLead && p.heroLead) heroLead.textContent = p.heroLead;
+        const eyebrow = document.querySelector('.home-hero .label-forest');
+        if (eyebrow && p.eyebrow) eyebrow.textContent = p.eyebrow;
+        const metaWrap = document.querySelector('.hero-meta');
+        if (metaWrap && p.roleMeta) {
+          metaWrap.innerHTML = `<span><strong>Role:</strong> ${esc(p.roleMeta)}</span><span><strong>Focus:</strong> ${esc(p.focusMeta || '')}</span><span><strong>Education:</strong> ${esc(p.educationMeta || '')}</span>`;
+        }
+        if (p.email) {
+          document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+            a.href = `mailto:${p.email}`;
+            if (a.textContent.includes('@')) a.textContent = p.email;
+          });
+          document.querySelectorAll('[data-copy-email]').forEach((b) => { b.dataset.copyEmail = p.email; });
+        }
+        if (p.phone) {
+          const telDigits = p.phone.replace(/[^\d+]/g, '');
+          document.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+            a.href = `tel:${telDigits}`;
+            a.textContent = p.phone;
+          });
+        }
+        if (p.whatsappNumber) {
+          const waDigits = p.whatsappNumber.replace(/\D/g, '');
+          document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => {
+            a.href = `https://wa.me/${waDigits}?text=Hi%20Dipesh%2C%20I%20visited%20dipeshghimire3.com.np%20and%20would%20like%20to%20discuss%20SEO%20%2F%20AI%20Visibility.`;
+          });
+        }
+      }
+
+      // 2. Sync Portfolio Projects into modal map + Portfolio / Home Work Lists
+      if (Array.isArray(data.projects) && data.projects.length) {
+        data.projects.forEach((proj) => {
+          projects[proj.id] = {
+            meta: `${proj.category || ''} • ${proj.subtitle || ''} • ${proj.period || ''}`,
+            title: proj.title,
+            lead: proj.summary,
+            challenge: proj.challenge || '',
+            actions: Array.isArray(proj.actions) ? proj.actions : []
+          };
+        });
+
+        const isPortfolioPage = Boolean(document.getElementById('detail-modal'));
+        const workList = document.querySelector('.work-list');
+        if (workList && isPortfolioPage) {
+          workList.innerHTML = data.projects
+            .map(
+              (proj) => `
+            <article class="work-row" id="${esc(proj.id)}" data-project-cat="${esc(proj.category)}">
+              <div class="work-meta">${esc(proj.period)}<br />${esc(proj.subtitle)}</div>
+              <div>
+                <h2 class="work-title">${esc(proj.title)}</h2>
+                <p class="work-summary">${esc(proj.summary)}</p>
+                <div class="tag-row">
+                  ${(proj.tags || []).map((t, idx) => `<span class="tag${idx === (proj.tags || []).length - 1 ? ' tag-amber' : ''}">${esc(t)}</span>`).join('')}
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline" data-open-project="${esc(proj.id)}">Details</button>
+            </article>`
+            )
+            .join('');
+          bindProjectButtons();
+          const allCountBtn = document.querySelector('[data-filter="all"]');
+          if (allCountBtn) allCountBtn.textContent = `All Projects (${data.projects.length})`;
+        } else if (workList && !isPortfolioPage) {
+          // Home page Selected Work snapshot (top 3)
+          workList.innerHTML = data.projects
+            .slice(0, 3)
+            .map(
+              (proj) => `
+            <a href="portfolio.html#${esc(proj.id)}" class="work-row">
+              <div class="work-meta">${esc(proj.period)}<br />${esc(proj.subtitle)}</div>
+              <div>
+                <h3 class="work-title">${esc(proj.title)}</h3>
+                <p class="work-summary">${esc(proj.summary)}</p>
+                <div class="tag-row">
+                  ${(proj.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+                </div>
+              </div>
+              <span class="link-arrow">Read &rarr;</span>
+            </a>`
+            )
+            .join('');
+        }
+      }
+
+      // 3. Hydrate Blog Posts on blog.html
+      if (Array.isArray(data.blogPosts) && data.blogPosts.length) {
+        const blogContainer = document.querySelector('.band-alt .narrow');
+        const templateBox = blogContainer?.querySelector('.template-box');
+        if (blogContainer && templateBox) {
+          blogContainer.querySelectorAll('.post-card').forEach((n) => n.remove());
+          const html = data.blogPosts
+            .map(
+              (post) => `
+            <article class="post-card">
+              <div class="post-meta">
+                <span>${esc(post.date)}</span><span>&bull;</span>
+                <span>${esc(post.category)}</span><span>&bull;</span>
+                <span>${esc(post.readTime)}</span>
+              </div>
+              <h2 class="post-title">${esc(post.title)}</h2>
+              <div class="post-body">
+                ${String(post.body || '').split(/\n\s*\n/).map((para) => `<p>${esc(para)}</p>`).join('')}
+              </div>
+              <div class="tag-row" style="margin-top: 14px;">
+                ${(post.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+              </div>
+            </article>`
+            )
+            .join('');
+          templateBox.insertAdjacentHTML('beforebegin', html);
+        }
+      }
+    })
+    .catch(() => {
+      // Silently keep static SEO HTML if JSON is unreachable
+    });
 
   document.getElementById('d-close')?.addEventListener('click', () => modal?.close());
   document.getElementById('d-close-2')?.addEventListener('click', () => modal?.close());

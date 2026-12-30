@@ -1498,5 +1498,40 @@
   <!-- EmailJS Browser SDK (configure your keys in EMAILJS_CONFIG inside app.js) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
   <script src="app.js" defer></script>
+  <script>
+    // Hydrate Travel Stories from CMS data/site-content.json
+    fetch('data/site-content.json?t=' + Math.floor(Date.now() / 30000))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d || !Array.isArray(d.travelStories) || !d.travelStories.length) return;
+        const grid = document.querySelector('#travel-stories .stories-grid');
+        if (!grid) return;
+        const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const cards = d.travelStories.map((t) => `
+          <article class="story-card glass-card reveal in-view">
+            <div class="story-meta">
+              <span class="story-badge">${esc(t.badge || 'Trail Note')}</span>
+              <span class="mono-label">${esc(t.date || '')}</span>
+            </div>
+            <h3>${esc(t.title)}</h3>
+            <p class="story-summary">${esc(t.summary)}</p>
+            <div class="story-metrics" style="gap: 14px;">
+              <div><strong style="font-size: 1.08rem;">${esc(t.altitude || '—')}</strong><span>${esc(t.altitudeLabel || 'Max Alt.')}</span></div>
+              <div><strong style="font-size: 1.08rem;">${esc(t.distance || '—')}</strong><span>${esc(t.distanceLabel || 'Distance')}</span></div>
+              <div><strong style="font-size: 1.08rem;">${esc(t.season || '—')}</strong><span>${esc(t.seasonLabel || 'Season')}</span></div>
+            </div>
+          </article>`).join('');
+        grid.innerHTML = cards + `
+          <article class="story-card glass-card reveal in-view" style="border-style: dashed; border-color: rgba(224, 164, 88, 0.34);">
+            <div class="story-meta">
+              <span class="story-badge">CMS Ready</span>
+              <span class="mono-label">ADMIN PANEL</span>
+            </div>
+            <h3>Add your next trail story</h3>
+            <p class="story-summary">Open <a href="admin.html" style="color: var(--amber-bright); text-decoration: underline;">admin.html</a> &rarr; Travel Stories to add a new trek, bike ride, or camping entry and publish live straight to GitHub &amp; Vercel.</p>
+          </article>`;
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
