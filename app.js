@@ -1296,34 +1296,68 @@
       });
     }
 
-    // Free-roaming 2D tracking across the entire viewport (X and Y!)
-    const tkGlint = document.getElementById('tk-glint');
-    let actorW = trekkerActor.offsetWidth || 78;
-    let actorH = trekkerActor.offsetHeight || 124;
-    let currentX = Math.max(24, Math.min(window.innerWidth * 0.14, window.innerWidth - actorW - 122));
-    let currentY = Math.max(90, window.innerHeight - actorH - 34);
-    let targetX = currentX;
-    let targetY = currentY;
-    let pointerX = currentX + 180;
-    let pointerY = currentY + 40;
+    // Living articulated character — 25% smaller, relaxes most of the time by right-corner campfire!
+    let actorW = trekkerActor.offsetWidth || 58;
+    let actorH = trekkerActor.offsetHeight || 93;
+    const isMobile = () => window.innerWidth < 760;
+
+    // Cozy seat right next to the bottom-right campfire (#corner-camp)
+    const getCampSeat = () => ({
+      x: Math.max(18, window.innerWidth - actorW - (isMobile() ? 60 : 90)),
+      y: Math.max(90, window.innerHeight - actorH - (isMobile() ? 54 : 70))
+    });
+
+    const campStart = getCampSeat();
+    let currentX = campStart.x;
+    let currentY = campStart.y;
+    let targetX = campStart.x;
+    let targetY = campStart.y;
+    let pointerX = currentX - 120;
+    let pointerY = currentY - 30;
     let facingLeft = false;
-    let walkTimeout = null;
     let hasPointer = false;
-
-    const clampX = (x) => Math.max(16, Math.min(window.innerWidth - actorW - 22, x));
-    const clampY = (y) => Math.max(82, Math.min(window.innerHeight - actorH - 26, y));
-
-    window.addEventListener('resize', () => {
-      actorW = trekkerActor.offsetWidth || 78;
-      actorH = trekkerActor.offsetHeight || 124;
-      currentX = clampX(currentX);
-      currentY = clampY(currentY);
-      targetX = clampX(targetX);
-      targetY = clampY(targetY);
-    }, { passive: true });
-
     let isPointerNear = false;
     let idleTimer = null;
+    let scrollActionTimer = null;
+    let brainTimer = null;
+    let isScrolling = false;
+    let action = 'camp'; // 'camp' | 'walk' | 'run' | 'rest' | 'climb' | 'jump'
+    let actionLockUntil = 0;
+
+    const actionLabels = {
+      camp: 'By the Fire',
+      walk: 'Walking',
+      run: 'Running',
+      rest: 'Resting',
+      climb: 'Climbing',
+      jump: 'Jumping!'
+    };
+
+    const setAction = (next, labelOverride = '') => {
+      if (action === next && !labelOverride) return;
+      action = next;
+      trekkerActor.setAttribute('data-action', next);
+      trekkerActor.setAttribute('data-mode', next === 'camp' ? 'camp' : 'explore');
+      if (trekkerModePill) trekkerModePill.textContent = labelOverride || actionLabels[next] || 'Exploring';
+    };
+
+    const clampX = (x) => Math.max(14, Math.min(window.innerWidth - actorW - 18, x));
+    const clampY = (y) => Math.max(88, Math.min(window.innerHeight - actorH - 34, y));
+
+    window.addEventListener('resize', () => {
+      actorW = trekkerActor.offsetWidth || 58;
+      actorH = trekkerActor.offsetHeight || 93;
+      if (action === 'camp') {
+        const seat = getCampSeat();
+        targetX = seat.x;
+        targetY = seat.y;
+      } else {
+        targetX = clampX(targetX);
+        targetY = clampY(targetY);
+      }
+      currentX = clampX(currentX);
+      currentY = clampY(currentY);
+    }, { passive: true });
 
     const idleInvites = [
       "Let's plan our next trek together! 🏔️",
@@ -1348,12 +1382,15 @@
       isPointerNear = true;
       targetX = currentX;
       targetY = currentY;
+      setAction('rest', 'Say Hi!');
       showBubble("Let's catch up — tap to chat!", false, 3200);
     });
     trekkerActor.addEventListener('pointerleave', () => {
       isPointerNear = false;
+      scheduleNextBehavior(2400);
     });
 
+    // Track pointer gently — never run away when user hovers close!
     window.addEventListener('pointermove', (e) => {
       hasPointer = true;
       pointerX = e.clientX;
@@ -1364,27 +1401,104 @@
       const centerY = currentY + actorH / 2;
       const distToMouse = Math.hypot(e.clientX - centerX, e.clientY - centerY);
 
-      // Stand still when the cursor gets near so he NEVER runs away from clicks!
-      if (isPointerNear || distToMouse < 115) {
+      if (isPointerNear || distToMouse < 105) {
         targetX = currentX;
         targetY = currentY;
-        return;
       }
-
-      // When moving far away, walk smoothly toward the pointer's side
-      const offsetX = e.clientX > centerX ? -78 : 78;
-      targetX = clampX(e.clientX - actorW / 2 + offsetX);
-      targetY = clampY(e.clientY - actorH * 0.45 + 16);
     }, { passive: true });
 
     window.addEventListener('keydown', resetIdlePrompt, { passive: true });
     window.addEventListener('touchstart', resetIdlePrompt, { passive: true });
     resetIdlePrompt();
 
-    // Switch story action mode as user scrolls + fast-scroll sprint detection
+    // Living Autonomous AI: relaxes most of the time (~55%) at right-corner campfire,
+    // occasionally walks, runs, climbs, jumps, or rests freely around the site!
+    const pickRandomSpot = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const safeX = [
+        Math.random() * Math.max(40, vw * 0.22) + 20,
+        vw - actorW - (Math.random() * Math.max(40, vw * 0.2) + 32),
+        Math.random() * Math.max(80, vw - actorW - 80) + 32
+      ];
+      return {
+        x: clampX(safeX[Math.floor(Math.random() * safeX.length)]),
+        y: clampY(vh * (0.48 + Math.random() * 0.42))
+      };
+    };
+
+    const scheduleNextBehavior = (delayMs) => {
+      clearTimeout(brainTimer);
+      if (prefersReducedMotion) return;
+      brainTimer = setTimeout(runBehaviorStep, delayMs);
+    };
+
+    const runBehaviorStep = () => {
+      if (isScrolling || isPointerNear || trekkerLayer.classList.contains('is-hidden') || performance.now() < actionLockUntil) {
+        scheduleNextBehavior(2200);
+        return;
+      }
+
+      const roll = Math.random();
+      if (roll < 0.56) {
+        // ~56% of the time: head home & relax next to the right-corner campfire!
+        const seat = getCampSeat();
+        const distHome = Math.hypot(seat.x - currentX, seat.y - currentY);
+        if (distHome > 24) {
+          setAction('walk', 'Heading to Camp');
+          targetX = seat.x;
+          targetY = seat.y;
+          scheduleNextBehavior(3600);
+        } else {
+          setAction('camp', 'By the Fire');
+          targetX = seat.x;
+          targetY = seat.y;
+          scheduleNextBehavior(6500 + Math.random() * 4500);
+        }
+      } else if (roll < 0.72) {
+        // Relaxed free walk across the website
+        const spot = pickRandomSpot();
+        setAction('walk', 'Exploring');
+        targetX = spot.x;
+        targetY = spot.y;
+        scheduleNextBehavior(4000 + Math.random() * 2200);
+      } else if (roll < 0.82) {
+        // Energetic free run!
+        const spot = pickRandomSpot();
+        setAction('run', 'Running!');
+        targetX = spot.x;
+        targetY = spot.y;
+        scheduleNextBehavior(2600 + Math.random() * 1400);
+      } else if (roll < 0.9) {
+        // Playful climb upward along the side
+        const sideRight = Math.random() < 0.55;
+        targetX = clampX(sideRight ? window.innerWidth - actorW - 36 : 24);
+        targetY = clampY(window.innerHeight * (0.18 + Math.random() * 0.25));
+        setAction('climb', 'Climbing');
+        scheduleNextBehavior(3200 + Math.random() * 1400);
+      } else if (roll < 0.95) {
+        // Quick rest & look around
+        setAction('rest', 'Taking a Break');
+        targetX = currentX;
+        targetY = currentY;
+        scheduleNextBehavior(3000 + Math.random() * 1800);
+      } else {
+        // Playful jump!
+        setAction('jump', 'Wohoo!');
+        targetX = currentX;
+        targetY = currentY;
+        actionLockUntil = performance.now() + 800;
+        scheduleNextBehavior(1100);
+      }
+    };
+
+    // Start comfortably sitting beside the right-corner campfire, then come alive!
+    setAction('camp', 'By the Fire');
+    scheduleNextBehavior(5500);
+
+    // Scroll-reactive speed: SLOW scroll -> walk, FAST scroll -> run, STOP -> return to living cycle!
     let lastScrollY = window.scrollY;
     let lastScrollT = performance.now();
-    let sprintTimer = null;
     let lastPrintX = currentX;
     let lastPrintY = currentY;
     let lastPrintTime = 0;
@@ -1409,27 +1523,31 @@
       lastScrollY = window.scrollY;
       lastScrollT = now;
 
-      if (scrollSpeed > 1.4 && !prefersReducedMotion) {
-        trekkerActor.classList.add('is-sprinting');
-        spawnMark(currentX + actorW * (facingLeft ? 0.68 : 0.3), currentY + actorH - 12, 'dust');
-        clearTimeout(sprintTimer);
-        sprintTimer = setTimeout(() => trekkerActor.classList.remove('is-sprinting'), 280);
+      if (!prefersReducedMotion && dyScroll > 1 && !isPointerNear) {
+        isScrolling = true;
+        if (scrollSpeed > 1.05) {
+          setAction('run', 'Running!');
+          spawnMark(currentX + actorW * (facingLeft ? 0.65 : 0.35), currentY + actorH - 8, 'dust');
+        } else {
+          setAction('walk', 'Walking');
+        }
+
+        // Gently follow scroll direction vertically while meandering horizontally
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? window.scrollY / docH : 0;
+        const swayX = window.innerWidth * (0.14 + (Math.sin(pct * Math.PI * 3.2) * 0.5 + 0.5) * 0.68);
+        targetX = clampX(swayX);
+        targetY = clampY(window.innerHeight - actorH - 52 - Math.sin(pct * Math.PI) * (window.innerHeight * 0.24));
+
+        clearTimeout(scrollActionTimer);
+        scrollActionTimer = setTimeout(() => {
+          isScrolling = false;
+          scheduleNextBehavior(1600);
+        }, 1200);
       }
 
-      detectSection(false);
       resetIdlePrompt();
-      if (hasPointer && window.matchMedia('(pointer: fine)').matches) return;
-      // On touch/mobile without pointer, meander across a gentle diagonal path as you scroll
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docH > 0 ? window.scrollY / docH : 0;
-      targetX = clampX(pct * (window.innerWidth - actorW - 44));
-      targetY = clampY(window.innerHeight - actorH - 28 - Math.sin(pct * Math.PI) * (window.innerHeight * 0.28));
-      pointerX = targetX + (pct > 0.5 ? -80 : 180);
-      pointerY = targetY + 40;
     }, { passive: true });
-
-    // Initialize current section right away
-    detectSection(true);
 
     if (!prefersReducedMotion) {
       const tickTrekker = () => {
@@ -1437,79 +1555,52 @@
           const dx = targetX - currentX;
           const dy = targetY - currentY;
           const dist = Math.hypot(dx, dy);
-          const isSprinting = trekkerActor.classList.contains('is-sprinting');
-          const mode = trekkerActor.getAttribute('data-mode');
-          const speed = mode === 'bike' ? 0.082 : isSprinting ? 0.08 : 0.048;
+
+          // Organic speed matched to current action
+          const speed =
+            action === 'run' ? 0.068
+              : action === 'climb' ? 0.032
+                : action === 'walk' ? 0.026
+                  : 0.038;
+
           currentX += dx * speed;
           currentY += dy * speed;
 
-          const moving = dist > 2.8;
-          trekkerActor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
-
-          if (moving) {
-            trekkerActor.classList.add('is-walking');
-            clearTimeout(walkTimeout);
-            walkTimeout = setTimeout(() => trekkerActor.classList.remove('is-walking'), 120);
-
-            const now = performance.now();
-            const markDist = Math.hypot(currentX - lastPrintX, currentY - lastPrintY);
-            if (mode !== 'camp' && markDist > (mode === 'bike' ? 24 : 30) && now - lastPrintTime > 120) {
-              spawnMark(currentX + actorW * 0.5, currentY + actorH - 10, mode === 'bike' ? 'tire' : 'print');
-              lastPrintX = currentX;
-              lastPrintY = currentY;
-              lastPrintTime = now;
+          // When arriving at home campfire seat, relax right beside the flames!
+          if (!isScrolling && !isPointerNear && dist < 8) {
+            const seat = getCampSeat();
+            if (Math.hypot(seat.x - currentX, seat.y - currentY) < 16 && action !== 'camp' && action !== 'jump' && action !== 'rest') {
+              setAction('camp', 'By the Fire');
             }
           }
 
-          // Face toward the mouse pointer smoothly
-          const centerX = currentX + actorW / 2;
-          const headCenterY = currentY + actorH * 0.26;
-          const lookDx = pointerX - centerX;
-          const lookDy = pointerY - headCenterY;
+          trekkerActor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
 
-          if (Math.abs(lookDx) > 12) {
+          // Subtle footprints while strolling or running
+          const now = performance.now();
+          const markDist = Math.hypot(currentX - lastPrintX, currentY - lastPrintY);
+          if ((action === 'walk' || action === 'run') && dist > 6 && markDist > 26 && now - lastPrintTime > 180) {
+            spawnMark(currentX + actorW * 0.5, currentY + actorH - 6, action === 'run' ? 'dust' : 'print');
+            lastPrintX = currentX;
+            lastPrintY = currentY;
+            lastPrintTime = now;
+          }
+
+          // Smooth facing direction: face travel path when moving, face fire when camping, face cursor when resting!
+          const centerX = currentX + actorW / 2;
+          const headCenterY = currentY + actorH * 0.22;
+          const lookDx = dist > 12 ? dx : action === 'camp' ? 80 : pointerX - centerX;
+          const lookDy = action === 'camp' ? 12 : pointerY - headCenterY;
+
+          if (Math.abs(lookDx) > 8) {
             facingLeft = lookDx < 0;
             trekkerFlip.classList.toggle('face-left', facingLeft);
           }
 
-          // Smooth 3D perspective mouse tilt (gives sculptural miniature depth!)
-          const tiltY = Math.max(-16, Math.min(16, (lookDx / 260) * 16));
-          const tiltX = Math.max(-10, Math.min(10, -(lookDy / 240) * 10));
+          // Smooth 3D perspective mouse tilt
+          const tiltY = Math.max(-15, Math.min(15, (lookDx / 260) * 15));
+          const tiltX = Math.max(-9, Math.min(9, -(lookDy / 260) * 9));
           trekkerFlip.style.transform = `perspective(720px) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg) scaleX(${facingLeft ? -1 : 1})`;
-
-          // Angle head & headlamp beam toward cursor (keep head calm in map mode)
-          const rawAngle = Math.atan2(lookDy, Math.abs(lookDx) + 24) * (180 / Math.PI);
-          const clampedBeam = Math.max(-42, Math.min(34, rawAngle));
-          const clampedHead = Math.max(-14, Math.min(12, rawAngle * 0.3));
-
-          if (trekkerHead && trekkerActor.getAttribute('data-mode') !== 'map') {
-            trekkerHead.style.transform = `rotate(${clampedHead.toFixed(1)}deg)`;
-          }
-          if (trekkerBeam) {
-            const beamAngle = facingLeft ? 180 - clampedBeam : clampedBeam;
-            trekkerBeam.style.left = facingLeft ? `${actorW * 0.4}px` : `${actorW * 0.59}px`;
-            trekkerBeam.style.transform = `rotate(${beamAngle.toFixed(1)}deg)`;
-          }
-
-          // Slide sunglasses reflection glint subtly with light/cursor angle
-          if (tkGlint) {
-            const gx = Math.max(-1.6, Math.min(1.6, (lookDx / 320) * 1.6));
-            const gy = Math.max(-0.8, Math.min(0.8, (lookDy / 320) * 0.8));
-            tkGlint.setAttribute('transform', `translate(${gx.toFixed(2)}, ${gy.toFixed(2)})`);
-          }
-
-          // Natural pupil tracking inside adult eyes
-          const eyeDist = Math.hypot(lookDx, lookDy) || 1;
-          const px = (Math.abs(lookDx) / eyeDist) * 0.9;
-          const py = (lookDy / eyeDist) * 0.65;
-          if (pupilL) {
-            pupilL.setAttribute('cx', (90.5 + px).toFixed(2));
-            pupilL.setAttribute('cy', (43.5 + py).toFixed(2));
-          }
-          if (pupilR) {
-            pupilR.setAttribute('cx', (100 + px).toFixed(2));
-            pupilR.setAttribute('cy', (43.2 + py).toFixed(2));
-          }
         }
         requestAnimationFrame(tickTrekker);
       };

@@ -771,21 +771,55 @@
     </section>
   </main>
 
-  <!-- Interactive Mouse- & Scroll-Responsive Adult Trekker Companion -->
-  <div class="trekker-layer" id="trekker-layer" aria-label="Interactive adult trekker companion">
+  <!-- Interactive Living Trekker Companion (Articulated Real Cutout + Right-Corner Campfire) -->
+  <div class="trekker-layer" id="trekker-layer" aria-label="Interactive trekking companion">
     <button type="button" class="trekker-toggle" id="trekker-toggle" aria-pressed="false" title="Hide or show trail guide">
       Hide Hiker
     </button>
 
-    <div class="trekker-actor" id="trekker-actor" data-mode="explore" role="link" tabindex="0" title="Click to chat with Dipesh on WhatsApp" aria-label="Chat with Dipesh on WhatsApp to plan a trek">
+    <!-- Cozy Bottom-Right Campfire Scene (where Dipesh relaxes most of the time) -->
+    <div class="corner-camp" id="corner-camp" aria-hidden="true">
+      <div class="camp-glow"></div>
+      <svg class="camp-svg" viewBox="0 0 110 58" fill="none">
+        <!-- Mossy sitting log slightly left of flame -->
+        <rect x="4" y="40" width="38" height="12" rx="6" fill="#4f301a" stroke="#231309" stroke-width="1.2" />
+        <ellipse cx="8" cy="46" rx="3.8" ry="5.5" fill="#7c5030" stroke="#231309" stroke-width="1" />
+        <ellipse cx="8" cy="46" rx="1.6" ry="2.6" fill="#4f301a" />
+        <!-- Campfire stones -->
+        <ellipse cx="64" cy="51" rx="5.5" ry="2.8" fill="#3a4540" />
+        <ellipse cx="88" cy="51" rx="5.5" ry="2.8" fill="#3a4540" />
+        <ellipse cx="76" cy="53" rx="6.5" ry="2.8" fill="#28322e" />
+        <!-- Crossed wood logs -->
+        <rect x="61" y="44" width="30" height="4.8" rx="2.4" fill="#5b351b" transform="rotate(-13 76 46)" />
+        <rect x="61" y="44" width="30" height="4.8" rx="2.4" fill="#3e2210" transform="rotate(13 76 46)" />
+        <!-- Flickering flames -->
+        <path class="flame flame-outer" d="M76 16 C86 28, 88 41, 76 47 C64 41, 66 28, 76 16 Z" fill="#e8792c" />
+        <path class="flame flame-mid" d="M76 24 C83 32, 84 41, 76 46 C68 41, 69 32, 76 24 Z" fill="#ffaa3d" />
+        <path class="flame flame-inner" d="M76 31 C80 37, 81 42, 76 45 C71 42, 72 37, 76 31 Z" fill="#fff099" />
+        <!-- Rising glowing embers -->
+        <circle class="ember e1" cx="71" cy="14" r="1.7" fill="#ffd27a" />
+        <circle class="ember e2" cx="81" cy="12" r="1.4" fill="#ff9642" />
+        <circle class="ember e3" cx="76" cy="7" r="1.1" fill="#ffe7a8" />
+      </svg>
+    </div>
+
+    <div class="trekker-actor" id="trekker-actor" data-mode="camp" data-action="camp" role="link" tabindex="0" title="Click to chat with Dipesh on WhatsApp" aria-label="Chat with Dipesh on WhatsApp to plan a trek">
       <div class="trekker-bubble" id="trekker-bubble" role="status" aria-live="polite">Let&rsquo;s plan our next trek together!</div>
 
-      <span class="trekker-mode-pill" id="trekker-mode-pill" aria-hidden="true">Exploring</span>
+      <span class="trekker-mode-pill" id="trekker-mode-pill" aria-hidden="true">Relaxing</span>
 
       <span class="trekker-shadow" aria-hidden="true"></span>
 
       <div class="trekker-flip" id="trekker-flip">
-        <img src="assets/dipesh-trekker.png" alt="" class="trekker-photo" id="trekker-photo" draggable="false" />
+        <!-- Articulated body-part layers from Dipesh's real cutout photo -->
+        <div class="tk-rig" id="tk-rig">
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-leg-l" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-leg-r" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-arm-l" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-arm-r" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-torso" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-part tk-part-head" draggable="false" />
+        </div>
       </div>
     </div>
   </div>

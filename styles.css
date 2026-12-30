@@ -2609,12 +2609,87 @@ html[data-theme="warm"] .bird-flock {
   color: var(--amber-bright);
 }
 
+/* Cozy Right-Corner Campfire Scene */
+.corner-camp {
+  position: fixed;
+  right: 18px;
+  bottom: 64px;
+  width: 112px;
+  height: 60px;
+  pointer-events: none;
+  z-index: 44;
+  transition: opacity 0.35s ease;
+}
+
+.trekker-layer.is-hidden .corner-camp {
+  opacity: 0;
+}
+
+.camp-glow {
+  position: absolute;
+  right: -12px;
+  bottom: -14px;
+  width: 140px;
+  height: 98px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 65% 65%, rgba(255, 168, 66, 0.42) 0%, rgba(232, 114, 42, 0.16) 44%, transparent 74%);
+  animation: campGlowPulse 2.1s ease-in-out infinite alternate;
+}
+
+@keyframes campGlowPulse {
+  from { transform: scale(0.95); opacity: 0.78; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+
+.camp-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+.camp-svg .flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.camp-svg .flame-outer {
+  animation: campFlicker 0.65s ease-in-out infinite alternate;
+}
+
+.camp-svg .flame-mid {
+  animation: campFlicker 0.48s ease-in-out infinite alternate-reverse;
+}
+
+.camp-svg .flame-inner {
+  animation: campFlicker 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes campFlicker {
+  from { transform: scale(0.94, 0.92) skewX(-3deg); }
+  to { transform: scale(1.06, 1.1) skewX(3deg); }
+}
+
+.camp-svg .ember {
+  animation: emberFloat 2.1s ease-out infinite;
+}
+.camp-svg .ember.e2 { animation-delay: 0.7s; }
+.camp-svg .ember.e3 { animation-delay: 1.35s; }
+
+@keyframes emberFloat {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { transform: translateY(-28px) translateX(6px) scale(0.45); opacity: 0; }
+}
+
+/* 25% smaller articulated miniature Dipesh character */
 .trekker-actor {
   position: fixed;
   left: 0;
   top: 0;
-  width: 78px;
-  height: 124px;
+  width: 58px;
+  height: 93px;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
@@ -2623,74 +2698,339 @@ html[data-theme="warm"] .bird-flock {
   transition: opacity 0.35s ease;
   user-select: none;
   outline: none;
+  z-index: 46;
 }
 
 .trekker-shadow {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 58px;
-  height: 12px;
+  bottom: -1px;
+  width: 44px;
+  height: 10px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 55%, transparent 78%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 55%, transparent 78%);
   pointer-events: none;
   z-index: 0;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
-.trekker-photo {
+/* Articulated layered photo rig (zero extra HTTP requests!) */
+.tk-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 8px rgba(242, 196, 125, 0.16))
+    contrast(1.04) saturate(1.02);
+  transition: filter 0.35s ease, transform 0.35s var(--ease-wild);
+}
+
+.trekker-actor[data-action="camp"] .tk-rig {
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.68))
+    drop-shadow(6px -2px 14px rgba(255, 166, 68, 0.38))
+    contrast(1.05) saturate(1.06);
+}
+
+.trekker-actor:hover .tk-rig {
+  filter:
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 16px rgba(110, 212, 156, 0.35))
+    contrast(1.06);
+}
+
+.tk-part {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  display: block;
+  pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  filter:
-    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65))
-    drop-shadow(0 0 10px rgba(242, 196, 125, 0.16))
-    contrast(1.04) saturate(1.02);
-  transform-origin: center bottom;
-  transition: filter 0.35s ease;
+  will-change: transform;
 }
 
-html[data-theme="warm"] .trekker-photo {
-  filter:
-    drop-shadow(0 12px 18px rgba(18, 10, 4, 0.68))
-    drop-shadow(0 0 14px rgba(255, 206, 118, 0.26))
-    sepia(0.08) saturate(1.08);
+/* Anatomical slice polygons with slight overlap so joints never show gaps */
+.tk-part-head {
+  clip-path: polygon(18% 0%, 82% 0%, 82% 20%, 18% 20%);
+  transform-origin: 50% 18%;
+  z-index: 6;
+}
+.tk-part-torso {
+  clip-path: polygon(22% 16%, 78% 16%, 78% 53%, 22% 53%);
+  transform-origin: 50% 48%;
+  z-index: 4;
+}
+.tk-part-arm-l {
+  clip-path: polygon(0% 18%, 31% 18%, 31% 60%, 0% 60%);
+  transform-origin: 28% 24%;
+  z-index: 5;
+}
+.tk-part-arm-r {
+  clip-path: polygon(69% 18%, 100% 18%, 100% 60%, 69% 60%);
+  transform-origin: 72% 24%;
+  z-index: 5;
+}
+.tk-part-leg-l {
+  clip-path: polygon(16% 48%, 51% 48%, 51% 100%, 16% 100%);
+  transform-origin: 39% 51%;
+  z-index: 2;
+}
+.tk-part-leg-r {
+  clip-path: polygon(48% 48%, 85% 48%, 85% 100%, 48% 100%);
+  transform-origin: 60% 51%;
+  z-index: 3;
 }
 
-.trekker-actor:hover .trekker-photo {
-  filter:
-    drop-shadow(0 16px 24px rgba(0, 0, 0, 0.7))
-    drop-shadow(0 0 18px rgba(110, 212, 156, 0.32))
-    contrast(1.06);
+/* --- ACTION: REST (calm breathing & gentle look-around) --- */
+.trekker-actor[data-action="rest"] .tk-part-head {
+  animation: tkHeadLook 3.4s ease-in-out infinite;
+}
+.trekker-actor[data-action="rest"] .tk-part-torso {
+  animation: tkBreathe 2.8s ease-in-out infinite;
+}
+.trekker-actor[data-action="rest"] .tk-part-arm-l {
+  animation: tkArmRestL 2.8s ease-in-out infinite;
+}
+.trekker-actor[data-action="rest"] .tk-part-arm-r {
+  animation: tkArmRestR 2.8s ease-in-out infinite;
 }
 
-.trekker-actor.is-walking .trekker-photo {
-  animation: tkPhotoWalk 0.62s ease-in-out infinite;
+/* --- ACTION: CAMP / RELAX (seated cozy next to right-corner campfire!) --- */
+.trekker-actor[data-action="camp"] .tk-rig {
+  transform: translateY(15px) scale(0.98, 0.94);
+}
+.trekker-actor[data-action="camp"] .tk-part-leg-l {
+  transform: rotate(-34deg) translate(-2px, -3px) scaleY(0.76);
+}
+.trekker-actor[data-action="camp"] .tk-part-leg-r {
+  transform: rotate(-28deg) translate(2px, -4px) scaleY(0.74);
+}
+.trekker-actor[data-action="camp"] .tk-part-torso {
+  animation: tkCampBreathe 3.2s ease-in-out infinite;
+}
+.trekker-actor[data-action="camp"] .tk-part-head {
+  animation: tkCampHead 4.2s ease-in-out infinite;
+}
+.trekker-actor[data-action="camp"] .tk-part-arm-r {
+  transform: rotate(-16deg) translateY(1px);
+  animation: tkWarmHands 3.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="camp"] .tk-part-arm-l {
+  transform: rotate(10deg);
+}
+.trekker-actor[data-action="camp"] .trekker-shadow {
+  transform: translateX(-50%) scaleX(1.22);
+  opacity: 0.92;
 }
 
-.trekker-actor.is-sprinting .trekker-photo {
-  animation: tkPhotoSprint 0.34s ease-in-out infinite;
+/* --- ACTION: WALK (relaxed articulated stride) --- */
+.trekker-actor[data-action="walk"] .tk-rig {
+  animation: tkRigWalk 0.62s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk"] .tk-part-leg-l {
+  animation: tkLegSwingA 0.62s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk"] .tk-part-leg-r {
+  animation: tkLegSwingB 0.62s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk"] .tk-part-arm-l {
+  animation: tkArmSwingB 0.62s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk"] .tk-part-arm-r {
+  animation: tkArmSwingA 0.62s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk"] .tk-part-head {
+  animation: tkHeadBob 0.31s ease-in-out infinite alternate;
 }
 
-.trekker-actor.is-hopping .trekker-photo {
-  animation: tkHop 0.55s var(--ease-wild);
+/* --- ACTION: RUN (fast energetic sprint + forward lean!) --- */
+.trekker-actor[data-action="run"] .tk-rig {
+  animation: tkRigRun 0.34s ease-in-out infinite;
+}
+.trekker-actor[data-action="run"] .tk-part-leg-l {
+  animation: tkLegRunA 0.34s ease-in-out infinite;
+}
+.trekker-actor[data-action="run"] .tk-part-leg-r {
+  animation: tkLegRunB 0.34s ease-in-out infinite;
+}
+.trekker-actor[data-action="run"] .tk-part-arm-l {
+  animation: tkArmRunB 0.34s ease-in-out infinite;
+}
+.trekker-actor[data-action="run"] .tk-part-arm-r {
+  animation: tkArmRunA 0.34s ease-in-out infinite;
+}
+.trekker-actor[data-action="run"] .tk-part-head {
+  transform: rotate(6deg);
 }
 
-@keyframes tkPhotoWalk {
+/* --- ACTION: CLIMB (alternating high arm reach & knee lift) --- */
+.trekker-actor[data-action="climb"] .tk-rig {
+  animation: tkRigClimb 0.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="climb"] .tk-part-arm-l {
+  animation: tkClimbArmA 0.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="climb"] .tk-part-arm-r {
+  animation: tkClimbArmB 0.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="climb"] .tk-part-leg-l {
+  animation: tkClimbLegB 0.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="climb"] .tk-part-leg-r {
+  animation: tkClimbLegA 0.6s ease-in-out infinite;
+}
+.trekker-actor[data-action="climb"] .tk-part-head {
+  transform: rotate(-10deg) translateY(-1px);
+}
+
+/* --- ACTION: JUMP (playful parabolic leap with tucked legs & raised arms!) --- */
+.trekker-actor[data-action="jump"] .tk-rig,
+.trekker-actor.is-hopping .tk-rig {
+  animation: tkRigJump 0.72s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+.trekker-actor[data-action="jump"] .tk-part-arm-l {
+  animation: tkJumpArmL 0.72s ease-out forwards;
+}
+.trekker-actor[data-action="jump"] .tk-part-arm-r {
+  animation: tkJumpArmR 0.72s ease-out forwards;
+}
+.trekker-actor[data-action="jump"] .tk-part-leg-l {
+  animation: tkJumpLegL 0.72s ease-out forwards;
+}
+.trekker-actor[data-action="jump"] .tk-part-leg-r {
+  animation: tkJumpLegR 0.72s ease-out forwards;
+}
+.trekker-actor[data-action="jump"] .trekker-shadow,
+.trekker-actor.is-hopping .trekker-shadow {
+  animation: tkShadowJump 0.72s ease-out forwards;
+}
+
+@keyframes tkBreathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(1.02) translateY(-0.8px); }
+}
+@keyframes tkCampBreathe {
+  0%, 100% { transform: rotate(-5deg) scaleY(1); }
+  50% { transform: rotate(-3deg) scaleY(1.022) translateY(-0.8px); }
+}
+@keyframes tkHeadLook {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes tkCampHead {
+  0%, 100% { transform: rotate(4deg) translateY(1px); }
+  45% { transform: rotate(10deg) translateY(1.5px); }
+  75% { transform: rotate(-3deg) translateY(0.5px); }
+}
+@keyframes tkWarmHands {
+  0%, 100% { transform: rotate(-16deg) translateY(1px); }
+  50% { transform: rotate(-28deg) translateY(-1px); }
+}
+@keyframes tkArmRestL {
+  0%, 100% { transform: rotate(2deg); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes tkArmRestR {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes tkRigWalk {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-4px) rotate(-2deg); }
+  25% { transform: translateY(-2.5px) rotate(-1.5deg); }
   50% { transform: translateY(0) rotate(0deg); }
-  75% { transform: translateY(-4px) rotate(2deg); }
+  75% { transform: translateY(-2.5px) rotate(1.5deg); }
 }
-
-@keyframes tkPhotoSprint {
-  0%, 100% { transform: translateY(0) rotate(5deg); }
-  50% { transform: translateY(-7px) rotate(8deg); }
+@keyframes tkHeadBob {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-1.2px) rotate(1.5deg); }
+}
+@keyframes tkLegSwingA {
+  0%, 100% { transform: rotate(-13deg); }
+  50% { transform: rotate(13deg); }
+}
+@keyframes tkLegSwingB {
+  0%, 100% { transform: rotate(13deg); }
+  50% { transform: rotate(-13deg); }
+}
+@keyframes tkArmSwingA {
+  0%, 100% { transform: rotate(-15deg); }
+  50% { transform: rotate(15deg); }
+}
+@keyframes tkArmSwingB {
+  0%, 100% { transform: rotate(15deg); }
+  50% { transform: rotate(-15deg); }
+}
+@keyframes tkRigRun {
+  0%, 100% { transform: translateY(0) rotate(7deg); }
+  50% { transform: translateY(-5.5px) rotate(10deg); }
+}
+@keyframes tkLegRunA {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(26deg); }
+}
+@keyframes tkLegRunB {
+  0%, 100% { transform: rotate(26deg); }
+  50% { transform: rotate(-26deg); }
+}
+@keyframes tkArmRunA {
+  0%, 100% { transform: rotate(-30deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes tkArmRunB {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-30deg); }
+}
+@keyframes tkRigClimb {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes tkClimbArmA {
+  0%, 100% { transform: rotate(42deg) translateY(-3px); }
+  50% { transform: rotate(-14deg) translateY(2px); }
+}
+@keyframes tkClimbArmB {
+  0%, 100% { transform: rotate(-14deg) translateY(2px); }
+  50% { transform: rotate(42deg) translateY(-3px); }
+}
+@keyframes tkClimbLegA {
+  0%, 100% { transform: rotate(-24deg) translateY(-4px) scaleY(0.86); }
+  50% { transform: rotate(6deg) translateY(0) scaleY(1); }
+}
+@keyframes tkClimbLegB {
+  0%, 100% { transform: rotate(6deg) translateY(0) scaleY(1); }
+  50% { transform: rotate(-24deg) translateY(-4px) scaleY(0.86); }
+}
+@keyframes tkRigJump {
+  0% { transform: translateY(0) scale(1.06, 0.92); }
+  36% { transform: translateY(-34px) scale(0.95, 1.05); }
+  72% { transform: translateY(-2px) scale(1.08, 0.9); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes tkJumpArmL {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(36deg) translateY(-2px); }
+}
+@keyframes tkJumpArmR {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-36deg) translateY(-2px); }
+}
+@keyframes tkJumpLegL {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  35% { transform: rotate(-18deg) translateY(-3px) scaleY(0.86); }
+}
+@keyframes tkJumpLegR {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  35% { transform: rotate(18deg) translateY(-3px) scaleY(0.86); }
+}
+@keyframes tkShadowJump {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+  36% { transform: translateX(-50%) scale(0.5); opacity: 0.35; }
 }
 
 .trekker-actor:focus-visible .trekker-svg {
@@ -3113,14 +3453,21 @@ html[data-theme="warm"] .trekker-beam {
 /* Responsive Scaling on Mobile */
 @media (max-width: 760px) {
   .trekker-actor {
-    width: 56px;
-    height: 90px;
+    width: 44px;
+    height: 70px;
     bottom: 8px;
   }
 
+  .corner-camp {
+    right: 10px;
+    bottom: 50px;
+    width: 88px;
+    height: 48px;
+  }
+
   .trekker-shadow {
-    width: 42px;
-    height: 9px;
+    width: 34px;
+    height: 8px;
   }
 
   .trekker-mode-pill {
