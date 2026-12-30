@@ -1440,55 +1440,55 @@
       }
 
       const roll = Math.random();
-      if (roll < 0.56) {
-        // ~56% of the time: head home & relax next to the right-corner campfire!
+      if (roll < 0.62) {
+        // ~62% of the time: relax peacefully next to the right-corner campfire!
         const seat = getCampSeat();
         const distHome = Math.hypot(seat.x - currentX, seat.y - currentY);
         if (distHome > 24) {
           setAction('walk', 'Heading to Camp');
           targetX = seat.x;
           targetY = seat.y;
-          scheduleNextBehavior(3600);
+          scheduleNextBehavior(6500);
         } else {
           setAction('camp', 'By the Fire');
           targetX = seat.x;
           targetY = seat.y;
-          scheduleNextBehavior(6500 + Math.random() * 4500);
+          scheduleNextBehavior(8500 + Math.random() * 5500);
         }
-      } else if (roll < 0.72) {
-        // Relaxed free walk across the website
+      } else if (roll < 0.78) {
+        // Calm relaxed walk across the website
         const spot = pickRandomSpot();
-        setAction('walk', 'Exploring');
+        setAction('walk', 'Walking');
         targetX = spot.x;
         targetY = spot.y;
-        scheduleNextBehavior(4000 + Math.random() * 2200);
-      } else if (roll < 0.82) {
-        // Energetic free run!
+        scheduleNextBehavior(6800 + Math.random() * 2800);
+      } else if (roll < 0.85) {
+        // Gentle light jog (never frantic!)
         const spot = pickRandomSpot();
-        setAction('run', 'Running!');
+        setAction('run', 'Jogging');
         targetX = spot.x;
         targetY = spot.y;
-        scheduleNextBehavior(2600 + Math.random() * 1400);
-      } else if (roll < 0.9) {
-        // Playful climb upward along the side
+        scheduleNextBehavior(4800 + Math.random() * 2000);
+      } else if (roll < 0.91) {
+        // Slow steady climb along the side edge
         const sideRight = Math.random() < 0.55;
-        targetX = clampX(sideRight ? window.innerWidth - actorW - 36 : 24);
-        targetY = clampY(window.innerHeight * (0.18 + Math.random() * 0.25));
+        targetX = clampX(sideRight ? window.innerWidth - actorW - 38 : 24);
+        targetY = clampY(window.innerHeight * (0.24 + Math.random() * 0.25));
         setAction('climb', 'Climbing');
-        scheduleNextBehavior(3200 + Math.random() * 1400);
-      } else if (roll < 0.95) {
-        // Quick rest & look around
-        setAction('rest', 'Taking a Break');
+        scheduleNextBehavior(5500 + Math.random() * 2000);
+      } else if (roll < 0.96) {
+        // Quiet rest & look around
+        setAction('rest', 'Resting');
         targetX = currentX;
         targetY = currentY;
-        scheduleNextBehavior(3000 + Math.random() * 1800);
+        scheduleNextBehavior(4200 + Math.random() * 2200);
       } else {
-        // Playful jump!
-        setAction('jump', 'Wohoo!');
+        // Gentle playful hop
+        setAction('jump', 'Hop!');
         targetX = currentX;
         targetY = currentY;
-        actionLockUntil = performance.now() + 800;
-        scheduleNextBehavior(1100);
+        actionLockUntil = performance.now() + 900;
+        scheduleNextBehavior(2400);
       }
     };
 
@@ -1525,25 +1525,25 @@
 
       if (!prefersReducedMotion && dyScroll > 1 && !isPointerNear) {
         isScrolling = true;
-        if (scrollSpeed > 1.05) {
-          setAction('run', 'Running!');
+        if (scrollSpeed > 1.35) {
+          setAction('run', 'Jogging');
           spawnMark(currentX + actorW * (facingLeft ? 0.65 : 0.35), currentY + actorH - 8, 'dust');
         } else {
           setAction('walk', 'Walking');
         }
 
-        // Gently follow scroll direction vertically while meandering horizontally
+        // Gently follow scroll direction vertically while meandering calmly
         const docH = document.documentElement.scrollHeight - window.innerHeight;
         const pct = docH > 0 ? window.scrollY / docH : 0;
-        const swayX = window.innerWidth * (0.14 + (Math.sin(pct * Math.PI * 3.2) * 0.5 + 0.5) * 0.68);
+        const swayX = window.innerWidth * (0.18 + (Math.sin(pct * Math.PI * 2.2) * 0.5 + 0.5) * 0.62);
         targetX = clampX(swayX);
-        targetY = clampY(window.innerHeight - actorH - 52 - Math.sin(pct * Math.PI) * (window.innerHeight * 0.24));
+        targetY = clampY(window.innerHeight - actorH - 68 - Math.sin(pct * Math.PI) * (window.innerHeight * 0.16));
 
         clearTimeout(scrollActionTimer);
         scrollActionTimer = setTimeout(() => {
           isScrolling = false;
-          scheduleNextBehavior(1600);
-        }, 1200);
+          scheduleNextBehavior(2400);
+        }, 1600);
       }
 
       resetIdlePrompt();
@@ -1556,12 +1556,12 @@
           const dy = targetY - currentY;
           const dist = Math.hypot(dx, dy);
 
-          // Organic speed matched to current action
+          // Calm, natural human movement speeds (never zipping or jerky!)
           const speed =
-            action === 'run' ? 0.068
-              : action === 'climb' ? 0.032
-                : action === 'walk' ? 0.026
-                  : 0.038;
+            action === 'run' ? 0.02
+              : action === 'climb' ? 0.013
+                : action === 'walk' ? 0.011
+                  : 0.014;
 
           currentX += dx * speed;
           currentY += dy * speed;
@@ -1597,9 +1597,9 @@
             trekkerFlip.classList.toggle('face-left', facingLeft);
           }
 
-          // Smooth 3D perspective mouse tilt
-          const tiltY = Math.max(-15, Math.min(15, (lookDx / 260) * 15));
-          const tiltX = Math.max(-9, Math.min(9, -(lookDy / 260) * 9));
+          // Subtle 3D perspective mouse tilt (calm, natural)
+          const tiltY = Math.max(-8, Math.min(8, (lookDx / 320) * 8));
+          const tiltX = Math.max(-5, Math.min(5, -(lookDy / 320) * 5));
           trekkerFlip.style.transform = `perspective(720px) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg) scaleX(${facingLeft ? -1 : 1})`;
         }
         requestAnimationFrame(tickTrekker);
