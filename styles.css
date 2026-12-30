@@ -2613,12 +2613,13 @@ html[data-theme="warm"] .bird-flock {
   position: fixed;
   left: 0;
   top: 0;
-  width: 98px;
-  height: 124px;
+  width: 78px;
+  height: 99px;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
   transform-origin: center center;
+  perspective: 720px;
   transition: opacity 0.35s ease;
   user-select: none;
   outline: none;
@@ -2652,7 +2653,9 @@ html[data-theme="warm"] .bird-flock {
   width: 100%;
   height: 100%;
   transform-origin: center bottom;
-  transition: transform 0.25s var(--ease-wild);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.16s ease-out;
 }
 
 .trekker-flip.face-left {
@@ -2663,16 +2666,16 @@ html[data-theme="warm"] .bird-flock {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 10px rgba(242, 196, 125, 0.12));
 }
 
 /* Warm Headlamp Cone Aiming Toward Mouse */
 .trekker-beam {
   position: absolute;
-  left: 58px;
-  top: 17px;
-  width: 168px;
-  height: 68px;
+  left: 46px;
+  top: 13px;
+  width: 142px;
+  height: 58px;
   transform-origin: 0% 50%;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 224, 148, 0.28) 0%, rgba(224, 164, 88, 0.08) 48%, transparent 100%);
@@ -3042,8 +3045,8 @@ html[data-theme="warm"] .trekker-beam {
 /* Responsive Scaling on Mobile */
 @media (max-width: 760px) {
   .trekker-actor {
-    width: 66px;
-    height: 84px;
+    width: 56px;
+    height: 72px;
     bottom: 8px;
   }
 
@@ -3052,10 +3055,10 @@ html[data-theme="warm"] .trekker-beam {
   }
 
   .trekker-beam {
-    left: 38px;
-    top: 11px;
-    width: 98px;
-    height: 44px;
+    left: 32px;
+    top: 9px;
+    width: 84px;
+    height: 36px;
   }
 
   .trekker-toggle {

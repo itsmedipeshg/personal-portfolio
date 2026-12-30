@@ -1297,8 +1297,9 @@
     }
 
     // Free-roaming 2D tracking across the entire viewport (X and Y!)
-    let actorW = trekkerActor.offsetWidth || 98;
-    let actorH = trekkerActor.offsetHeight || 124;
+    const tkGlint = document.getElementById('tk-glint');
+    let actorW = trekkerActor.offsetWidth || 78;
+    let actorH = trekkerActor.offsetHeight || 99;
     let currentX = Math.max(24, Math.min(window.innerWidth * 0.14, window.innerWidth - actorW - 122));
     let currentY = Math.max(90, window.innerHeight - actorH - 34);
     let targetX = currentX;
@@ -1313,8 +1314,8 @@
     const clampY = (y) => Math.max(82, Math.min(window.innerHeight - actorH - 26, y));
 
     window.addEventListener('resize', () => {
-      actorW = trekkerActor.offsetWidth || 98;
-      actorH = trekkerActor.offsetHeight || 124;
+      actorW = trekkerActor.offsetWidth || 78;
+      actorH = trekkerActor.offsetHeight || 99;
       currentX = clampX(currentX);
       currentY = clampY(currentY);
       targetX = clampX(targetX);
@@ -1461,6 +1462,11 @@
             trekkerFlip.classList.toggle('face-left', facingLeft);
           }
 
+          // Smooth 3D perspective mouse tilt (gives sculptural miniature depth!)
+          const tiltY = Math.max(-16, Math.min(16, (lookDx / 260) * 16));
+          const tiltX = Math.max(-10, Math.min(10, -(lookDy / 240) * 10));
+          trekkerFlip.style.transform = `perspective(720px) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg) scaleX(${facingLeft ? -1 : 1})`;
+
           // Angle head & headlamp beam toward cursor (keep head calm in map mode)
           const rawAngle = Math.atan2(lookDy, Math.abs(lookDx) + 24) * (180 / Math.PI);
           const clampedBeam = Math.max(-42, Math.min(34, rawAngle));
@@ -1473,6 +1479,13 @@
             const beamAngle = facingLeft ? 180 - clampedBeam : clampedBeam;
             trekkerBeam.style.left = facingLeft ? `${actorW * 0.4}px` : `${actorW * 0.59}px`;
             trekkerBeam.style.transform = `rotate(${beamAngle.toFixed(1)}deg)`;
+          }
+
+          // Slide sunglasses reflection glint subtly with light/cursor angle
+          if (tkGlint) {
+            const gx = Math.max(-1.6, Math.min(1.6, (lookDx / 320) * 1.6));
+            const gy = Math.max(-0.8, Math.min(0.8, (lookDy / 320) * 0.8));
+            tkGlint.setAttribute('transform', `translate(${gx.toFixed(2)}, ${gy.toFixed(2)})`);
           }
 
           // Natural pupil tracking inside adult eyes
