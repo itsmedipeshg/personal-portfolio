@@ -24,7 +24,7 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --max-w: 1080px;
+  --max-w: 1120px;
   --radius: 6px;
 }
 
@@ -116,28 +116,64 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 70px;
+  gap: 28px;
+  min-height: 84px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
 .brand img {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  transition: transform 0.3s ease;
+}
+
+.brand:hover img {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.brand-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--rule-strong);
+  opacity: 0.9;
+  flex-shrink: 0;
 }
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: clamp(1.32rem, 2.2vw, 1.62rem);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-name .bn-first {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.brand-name .bn-last {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--forest);
+  letter-spacing: -0.015em;
+}
+
+.brand-name .bn-last::after {
+  content: '.';
+  color: var(--amber);
+  font-style: normal;
+  font-weight: 600;
+  margin-left: 1px;
 }
 
 .nav-menu {
@@ -146,15 +182,16 @@ code {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 30px;
 }
 
 .nav-link {
-  font-size: 0.92rem;
+  font-size: 1.02rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--ink-soft);
-  padding: 6px 0;
-  border-bottom: 1.5px solid transparent;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
   transition: color 0.18s ease, border-color 0.18s ease;
   white-space: nowrap;
 }
@@ -171,12 +208,13 @@ code {
 .nav-link-space {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  gap: 8px;
+  padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid var(--rule-strong);
   color: var(--ink);
-  font-size: 0.86rem;
+  font-size: 0.96rem;
+  font-weight: 500;
 }
 
 .nav-link-space:hover {
@@ -186,8 +224,8 @@ code {
 }
 
 .space-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--forest);
 }
@@ -955,8 +993,8 @@ code {
 }
 
 .footer-brand img {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
 }
 
 .footer-links {
@@ -972,7 +1010,7 @@ code {
 /* ==========================================================================
    Responsive
    ========================================================================== */
-@media (max-width: 860px) {
+@media (max-width: 940px) {
   .hero-layout,
   .split-grid,
   .split-grid-wide,
@@ -1004,7 +1042,7 @@ code {
 
   .nav-menu {
     position: fixed;
-    top: 70px;
+    top: 84px;
     left: 16px;
     right: 16px;
     background: var(--surface);
@@ -1030,6 +1068,19 @@ code {
 @media (max-width: 560px) {
   .container {
     width: calc(100% - 28px);
+  }
+  .brand {
+    gap: 10px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .brand-sep {
+    height: 20px;
+  }
+  .brand-name {
+    font-size: 1.24rem;
   }
   .form-box,
   .detail-inner {
