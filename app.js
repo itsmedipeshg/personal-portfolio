@@ -1299,7 +1299,7 @@
     // Free-roaming 2D tracking across the entire viewport (X and Y!)
     const tkGlint = document.getElementById('tk-glint');
     let actorW = trekkerActor.offsetWidth || 78;
-    let actorH = trekkerActor.offsetHeight || 99;
+    let actorH = trekkerActor.offsetHeight || 124;
     let currentX = Math.max(24, Math.min(window.innerWidth * 0.14, window.innerWidth - actorW - 122));
     let currentY = Math.max(90, window.innerHeight - actorH - 34);
     let targetX = currentX;
@@ -1315,7 +1315,7 @@
 
     window.addEventListener('resize', () => {
       actorW = trekkerActor.offsetWidth || 78;
-      actorH = trekkerActor.offsetHeight || 99;
+      actorH = trekkerActor.offsetHeight || 124;
       currentX = clampX(currentX);
       currentY = clampY(currentY);
       targetX = clampX(targetX);
@@ -1325,11 +1325,21 @@
     let isPointerNear = false;
     let idleTimer = null;
 
+    const idleInvites = [
+      "Let's plan our next trek together! 🏔️",
+      "Let's catch up & talk trails!",
+      "Let's go together on the next trail!",
+      "Ready for the next summit? Say hi!"
+    ];
+    let inviteIdx = 0;
+
     const resetIdlePrompt = () => {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         if (!trekkerLayer.classList.contains('is-hidden')) {
-          showBubble('Catch me if you can! 💬', true, 7500);
+          const msg = idleInvites[inviteIdx % idleInvites.length];
+          inviteIdx += 1;
+          showBubble(msg, true, 7500);
         }
       }, 5000);
     };
@@ -1338,7 +1348,7 @@
       isPointerNear = true;
       targetX = currentX;
       targetY = currentY;
-      showBubble('Tap me to swap trail stories!', false, 3000);
+      showBubble("Let's catch up — tap to chat!", false, 3200);
     });
     trekkerActor.addEventListener('pointerleave', () => {
       isPointerNear = false;
