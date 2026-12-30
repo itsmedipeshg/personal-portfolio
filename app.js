@@ -1175,7 +1175,22 @@
       'the-search-begins': {
         mode: 'explore',
         label: 'Exploring',
-        bubble: 'Scanning search intent ahead...'
+        bubble: 'Ready for the next ridge!'
+      },
+      'travel-journey': {
+        mode: 'map',
+        label: 'Trail Log',
+        bubble: '15 routes since Gosaikunda 2018!'
+      },
+      'trail-gallery': {
+        mode: 'bike',
+        label: 'Riding Out',
+        bubble: 'Lakes, canyons & open roads.'
+      },
+      'off-grid-camp': {
+        mode: 'camp',
+        label: 'By the Fire',
+        bubble: 'Pull up a seat by the fire!'
       },
       'mind-behind-rankings': {
         mode: 'map',
@@ -1184,23 +1199,23 @@
       },
       'organic-growth-stories': {
         mode: 'flag',
-        label: '#1 Summit',
-        bubble: 'Planting the #1 summit flag!'
+        label: 'Summit',
+        bubble: 'Another ridge conquered!'
       },
       'seo-ecosystem': {
         mode: 'magnify',
-        label: 'Auditing',
-        bubble: 'Inspecting crawl health & roots...'
+        label: 'Exploring',
+        bubble: 'Tracing the trail ahead...'
       },
       'digital-toolkit': {
         mode: 'bike',
         label: 'Riding Bike',
-        bubble: 'Cruising through the toolkit!'
+        bubble: 'Two wheels & mountain dust!'
       },
       'words-and-trust': {
         mode: 'wave',
         label: 'Saying Hi',
-        bubble: 'Grateful for every climb together!'
+        bubble: 'Always down to swap trail stories!'
       },
       'grow-visibility': {
         mode: 'camp',
@@ -1210,12 +1225,12 @@
     };
 
     const tips = [
-      'Summit ahead: Position #1!',
-      'Clear crawl traps early!',
-      'Write for humans first.',
-      'Stay on the intent trail!',
-      'Pack light, load fast (LCP)!',
-      'Next stop: Organic growth!'
+      'First trek: Gosaikunda 2018!',
+      'Pack light, chase sunrise.',
+      'Solo trails clear the mind.',
+      'Bhote Koshi rapids — 3× and counting!',
+      'Always check mountain weather.',
+      'Next trail calling?'
     ];
     let tipIdx = 0;
     let activeSectionId = '';
@@ -1255,7 +1270,7 @@
     };
 
     const WHATSAPP_URL =
-      'https://wa.me/9779861168261?text=Hi%20Dipesh%2C%20I%20visited%20dipeshghimire3.com.np%20and%20would%20like%20to%20discuss%20SEO%20%2F%20AI%20Visibility.';
+      'https://wa.me/9779861168261?text=Hi%20Dipesh%2C%20I%20visited%20your%20Personal%20Space%20on%20dipeshghimire3.com.np%20and%20wanted%20to%20chat%20about%20treks%20%26%20trails!';
 
     const openWhatsAppFromTrekker = () => {
       showBubble('Opening WhatsApp chat...', true, 2400);
@@ -1322,7 +1337,7 @@
       isPointerNear = true;
       targetX = currentX;
       targetY = currentY;
-      showBubble('Tap me to chat on WhatsApp!', false, 3000);
+      showBubble('Tap me to swap trail stories!', false, 3000);
     });
     trekkerActor.addEventListener('pointerleave', () => {
       isPointerNear = false;

@@ -239,6 +239,7 @@
       const get = (k) => card.querySelector(`[data-tf="${k}"]`)?.value.trim() || '';
       const existing = content.travelStories[idx] || {};
       return {
+        ...existing,
         id: existing.id || `story-${Date.now()}-${idx}`,
         badge: get('badge'),
         date: get('date'),
@@ -247,9 +248,9 @@
         altitude: get('altitude'),
         distance: get('distance'),
         season: get('season'),
-        altitudeLabel: existing.altitudeLabel || 'Max Alt.',
+        altitudeLabel: existing.altitudeLabel || 'Elevation',
         distanceLabel: existing.distanceLabel || 'Distance',
-        seasonLabel: existing.seasonLabel || 'Best Season'
+        seasonLabel: existing.seasonLabel || 'Season'
       };
     });
   };
