@@ -2721,10 +2721,215 @@ html[data-theme="warm"] .bird-flock {
 .trekker-actor {
   z-index: 46;
 }
+/* Articulated Jointed Miniature Dipesh — 60fps real limbs! */
+.tk-art-rig {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center bottom;
+}
+.tk-art-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+/* Exact anatomical SVG joint pivot points */
+.tk-art-svg .art-torso { transform-box: view-box; transform-origin: 42px 74px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.tk-art-svg .art-head { transform-box: view-box; transform-origin: 42px 37px; transition: transform 0.45s ease; }
+.tk-art-svg .art-leg-back { transform-box: view-box; transform-origin: 39px 73px; }
+.tk-art-svg .art-leg-front { transform-box: view-box; transform-origin: 44px 73px; }
+.tk-art-svg .art-shin-back { transform-box: view-box; transform-origin: 39px 95px; }
+.tk-art-svg .art-shin-front { transform-box: view-box; transform-origin: 44px 95px; }
+.tk-art-svg .art-arm-back { transform-box: view-box; transform-origin: 45px 48px; }
+.tk-art-svg .art-arm-front { transform-box: view-box; transform-origin: 38px 48px; }
+.tk-art-svg .art-forearm-back { transform-box: view-box; transform-origin: 45px 63px; }
+.tk-art-svg .art-forearm-front { transform-box: view-box; transform-origin: 38px 63px; }
+.tk-art-svg .art-shadow { transform-box: view-box; transform-origin: 42px 121px; transition: transform 0.45s ease, opacity 0.45s ease; }
+
+/* Remove old squashing rules for video cutout */
+.trekker-actor[data-action="sit_fire"] .tk-rig,
+.trekker-actor[data-action="exercise"] .tk-rig {
+  transform: none;
+  animation: none;
+}
+
+/* 1. SITTING BY THE FIRE (Real 90-degree bent knees, seated torso, hands warming by flames!) */
+.trekker-actor[data-action="sit_fire"] .art-torso {
+  transform: translateY(15px) rotate(8deg);
+  animation: artSitBreathe 3.2s ease-in-out infinite;
+}
+.trekker-actor[data-action="sit_fire"] .art-head {
+  transform: rotate(6deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-leg-front {
+  transform: translateY(13px) rotate(-78deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-shin-front {
+  transform: rotate(80deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-leg-back {
+  transform: translateY(13px) rotate(-70deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-shin-back {
+  transform: rotate(74deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-arm-front {
+  transform: rotate(-52deg);
+  animation: artWarmHandsF 2.4s ease-in-out infinite alternate;
+}
+.trekker-actor[data-action="sit_fire"] .art-forearm-front {
+  transform: rotate(-38deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-arm-back {
+  transform: rotate(-60deg);
+  animation: artWarmHandsB 2.4s ease-in-out infinite alternate-reverse;
+}
+.trekker-actor[data-action="sit_fire"] .art-forearm-back {
+  transform: rotate(-28deg);
+}
+.trekker-actor[data-action="sit_fire"] .art-shadow {
+  transform: scale(1.2, 1.05);
+}
+
+/* 2. NATURAL WALKING STRIDE (Camp stroll, heading to fire, entering & leaving tent!) */
+.trekker-actor[data-action="walk_fire"] .art-torso,
+.trekker-actor[data-action="walk_around"] .art-torso,
+.trekker-actor[data-action="exit_tent"] .art-torso,
+.trekker-actor[data-action="enter_tent"] .art-torso {
+  animation: artWalkBob 0.42s ease-in-out infinite alternate;
+}
+.trekker-actor[data-action="walk_fire"] .art-leg-front,
+.trekker-actor[data-action="walk_around"] .art-leg-front,
+.trekker-actor[data-action="exit_tent"] .art-leg-front,
+.trekker-actor[data-action="enter_tent"] .art-leg-front {
+  animation: artStrideA 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-leg-back,
+.trekker-actor[data-action="walk_around"] .art-leg-back,
+.trekker-actor[data-action="exit_tent"] .art-leg-back,
+.trekker-actor[data-action="enter_tent"] .art-leg-back {
+  animation: artStrideB 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-shin-front,
+.trekker-actor[data-action="walk_around"] .art-shin-front,
+.trekker-actor[data-action="exit_tent"] .art-shin-front,
+.trekker-actor[data-action="enter_tent"] .art-shin-front {
+  animation: artKneeA 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-shin-back,
+.trekker-actor[data-action="walk_around"] .art-shin-back,
+.trekker-actor[data-action="exit_tent"] .art-shin-back,
+.trekker-actor[data-action="enter_tent"] .art-shin-back {
+  animation: artKneeB 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-arm-front,
+.trekker-actor[data-action="walk_around"] .art-arm-front,
+.trekker-actor[data-action="exit_tent"] .art-arm-front,
+.trekker-actor[data-action="enter_tent"] .art-arm-front {
+  animation: artArmSwingB 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-arm-back,
+.trekker-actor[data-action="walk_around"] .art-arm-back,
+.trekker-actor[data-action="exit_tent"] .art-arm-back,
+.trekker-actor[data-action="enter_tent"] .art-arm-back {
+  animation: artArmSwingA 0.84s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .art-forearm-front,
+.trekker-actor[data-action="walk_around"] .art-forearm-front,
+.trekker-actor[data-action="exit_tent"] .art-forearm-front,
+.trekker-actor[data-action="enter_tent"] .art-forearm-front,
+.trekker-actor[data-action="walk_fire"] .art-forearm-back,
+.trekker-actor[data-action="walk_around"] .art-forearm-back,
+.trekker-actor[data-action="exit_tent"] .art-forearm-back,
+.trekker-actor[data-action="enter_tent"] .art-forearm-back {
+  transform: rotate(-18deg);
+}
+
+/* 3. EXERCISE (Deep realistic knee squats + overhead arm stretch!) */
+.trekker-actor[data-action="exercise"] .art-torso { animation: artSquatTorso 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-leg-front { animation: artSquatThigh 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-leg-back { animation: artSquatThigh 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-shin-front { animation: artSquatShin 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-shin-back { animation: artSquatShin 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-arm-front { animation: artExerciseArmF 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-arm-back { animation: artExerciseArmB 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise"] .art-forearm-front,
+.trekker-actor[data-action="exercise"] .art-forearm-back { transform: rotate(-14deg); }
+.trekker-actor[data-action="exercise"] .art-shadow { animation: artSquatShadow 1.8s ease-in-out infinite; }
+
+/* Action Keyframes */
+@keyframes artSitBreathe {
+  0%, 100% { transform: translateY(15px) rotate(8deg); }
+  50% { transform: translateY(13.5px) rotate(6deg); }
+}
+@keyframes artWarmHandsF {
+  from { transform: rotate(-48deg); }
+  to { transform: rotate(-58deg); }
+}
+@keyframes artWarmHandsB {
+  from { transform: rotate(-55deg); }
+  to { transform: rotate(-65deg); }
+}
+@keyframes artWalkBob {
+  from { transform: translateY(0) rotate(3deg); }
+  to { transform: translateY(-2.8px) rotate(5deg); }
+}
+@keyframes artStrideA {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(24deg); }
+}
+@keyframes artStrideB {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(-26deg); }
+}
+@keyframes artKneeA {
+  0%, 50%, 100% { transform: rotate(4deg); }
+  25% { transform: rotate(28deg); }
+  75% { transform: rotate(8deg); }
+}
+@keyframes artKneeB {
+  0%, 50%, 100% { transform: rotate(4deg); }
+  25% { transform: rotate(8deg); }
+  75% { transform: rotate(28deg); }
+}
+@keyframes artArmSwingA {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(22deg); }
+}
+@keyframes artArmSwingB {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-24deg); }
+}
+@keyframes artSquatTorso {
+  0%, 100% { transform: translateY(-2px) rotate(2deg); }
+  45%, 55% { transform: translateY(16px) rotate(14deg); }
+}
+@keyframes artSquatThigh {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  45%, 55% { transform: translateY(15px) rotate(-62deg); }
+}
+@keyframes artSquatShin {
+  0%, 100% { transform: rotate(4deg); }
+  45%, 55% { transform: rotate(64deg); }
+}
+@keyframes artExerciseArmF {
+  0%, 100% { transform: rotate(-152deg); }
+  45%, 55% { transform: rotate(-76deg); }
+}
+@keyframes artExerciseArmB {
+  0%, 100% { transform: rotate(-162deg); }
+  45%, 55% { transform: rotate(-84deg); }
+}
+@keyframes artSquatShadow {
+  0%, 100% { transform: scale(0.95); opacity: 0.45; }
+  45%, 55% { transform: scale(1.22, 1.08); opacity: 0.65; }
+}
+
 .trekker-actor[data-action="sit_fire"] .tk-rig {
-  transform: translateY(12px) scaleY(0.84);
   filter: drop-shadow(3px -1px 8px rgba(255, 152, 54, 0.68)) brightness(1.06) saturate(1.08);
-  animation: campFireBreathe 3.2s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .tk-rig,
 .trekker-actor[data-action="walk_around"] .tk-rig,
@@ -2733,8 +2938,7 @@ html[data-theme="warm"] .bird-flock {
   filter: drop-shadow(2px 0 6px rgba(255, 174, 88, 0.42));
 }
 .trekker-actor[data-action="exercise"] .tk-rig {
-  filter: drop-shadow(0 0 10px rgba(110, 212, 156, 0.55));
-  animation: campExerciseMove 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(110, 212, 156, 0.45));
 }
 .trekker-actor .tk-rig {
   transform-origin: center bottom;
@@ -2798,13 +3002,17 @@ html[data-theme="warm"] .bird-flock {
   100% { transform: translateY(-28px) translateX(6px) scale(0.45); opacity: 0; }
 }
 
-/* Real-video transparent-keyed miniature Dipesh character (mobile responsive!) */
+/* Suppress duplicate external shadow oval when articulated SVG draws its own dynamic .art-shadow */
+.trekker-shadow {
+  display: none;
+}
+/* Real-video transparent-keyed miniature Dipesh (legacy unused override safe) */
 .trekker-actor {
   position: fixed;
   left: 0;
   top: 0;
-  width: 72px;
-  height: 128px;
+  width: 80px;
+  height: 124px;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
