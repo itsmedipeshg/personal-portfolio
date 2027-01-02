@@ -823,7 +823,7 @@
     </button>
 
     <!-- Cozy Bottom-Right Camping Tent + Firewood + Campfire Diorama (Dipesh lives strictly here!) -->
-    <div class="corner-camp" id="corner-camp" data-tent="closed" aria-hidden="true">
+    <div class="corner-camp" id="corner-camp" data-tent="closed" data-fire="lit" aria-hidden="true">
       <div class="camp-glow"></div>
       <div class="tent-zzz" id="tent-zzz"><span>z</span><span>Z</span><span>z</span></div>
       <svg class="camp-svg" viewBox="0 0 260 126" fill="none">
@@ -872,15 +872,31 @@
         <rect x="78" y="99" width="36" height="5.5" rx="2.7" fill="#5e361c" transform="rotate(-14 96 102)" />
         <rect x="78" y="99" width="36" height="5.5" rx="2.7" fill="#3f2311" transform="rotate(14 96 102)" />
 
-        <!-- Flickering layered flames -->
-        <path class="flame flame-outer" d="M96 62 C110 78, 113 96, 96 104 C79 96, 82 78, 96 62 Z" fill="#e87424" />
-        <path class="flame flame-mid" d="M96 72 C105 84, 107 96, 96 102 C85 96, 87 84, 96 72 Z" fill="#ffad3d" />
-        <path class="flame flame-inner" d="M96 82 C101 90, 102 96, 96 101 C90 96, 91 90, 96 82 Z" fill="#fff2a6" />
+        <!-- Flickering layered flames (smoothly extinguish & relight!) -->
+        <g class="camp-flames">
+          <path class="flame flame-outer" d="M96 62 C110 78, 113 96, 96 104 C79 96, 82 78, 96 62 Z" fill="#e87424" />
+          <path class="flame flame-mid" d="M96 72 C105 84, 107 96, 96 102 C85 96, 87 84, 96 72 Z" fill="#ffad3d" />
+          <path class="flame flame-inner" d="M96 82 C101 90, 102 96, 96 101 C90 96, 91 90, 96 82 Z" fill="#fff2a6" />
+          <!-- Rising glowing embers -->
+          <circle class="ember e1" cx="90" cy="58" r="1.9" fill="#ffd27a" />
+          <circle class="ember e2" cx="103" cy="55" r="1.5" fill="#ff9642" />
+          <circle class="ember e3" cx="96" cy="48" r="1.3" fill="#ffe9ad" />
+        </g>
 
-        <!-- Rising glowing embers -->
-        <circle class="ember e1" cx="90" cy="58" r="1.9" fill="#ffd27a" />
-        <circle class="ember e2" cx="103" cy="55" r="1.5" fill="#ff9642" />
-        <circle class="ember e3" cx="96" cy="48" r="1.3" fill="#ffe9ad" />
+        <!-- Cooling steam puff when extinguishing fire -->
+        <g class="camp-steam">
+          <circle class="steam st1" cx="92" cy="92" r="6" fill="rgba(225, 236, 232, 0.72)" />
+          <circle class="steam st2" cx="100" cy="88" r="7" fill="rgba(215, 228, 224, 0.62)" />
+          <circle class="steam st3" cx="96" cy="82" r="5" fill="rgba(235, 244, 240, 0.66)" />
+        </g>
+
+        <!-- Ignition sparks when lighting firewood -->
+        <g class="camp-sparks">
+          <circle class="spk sp1" cx="96" cy="98" r="2.2" fill="#fff2a6" />
+          <circle class="spk sp2" cx="90" cy="96" r="1.8" fill="#ffb84d" />
+          <circle class="spk sp3" cx="102" cy="96" r="1.9" fill="#ffd97a" />
+          <circle class="spk sp4" cx="96" cy="92" r="1.5" fill="#ff9638" />
+        </g>
 
         <!-- Alpine Dome Camping Tent (Right Side) -->
         <g class="camp-tent">
@@ -1053,6 +1069,11 @@
                 <rect x="34.3" y="72.5" width="8.2" height="3.2" rx="1" fill="#18201c"/>
                 <!-- Hand -->
                 <circle cx="38.4" cy="79" r="3.9" fill="#d9a17a" stroke="#70492e" stroke-width="0.9"/>
+                <!-- Fresh forest firewood log (shown only while carrying back to camp!) -->
+                <g class="art-held-log">
+                  <rect x="32" y="73" width="24" height="8" rx="4" fill="#6e4122" stroke="#281508" stroke-width="1"/>
+                  <ellipse cx="55" cy="77" rx="2.4" ry="3.8" fill="#a87043" stroke="#281508" stroke-width="0.8"/>
+                </g>
               </g>
             </g>
           </svg>

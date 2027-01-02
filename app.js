@@ -1334,10 +1334,13 @@
     };
 
     const campSpotFireSeat = () => getCampPoint(36, 4);
+    const campSpotTendFireLeft = () => getCampPoint(66, 6);
+    const campSpotTendFireRight = () => getCampPoint(124, 6);
     const campSpotFront = () => getCampPoint(148, 6);
     const campSpotExercise = () => getCampPoint(148, 6); // Open clearing aside the sitting log!
     const campSpotMidLeft = () => getCampPoint(62, 6);
     const campSpotTentDoor = () => getCampPoint(190, -2);
+    const campSpotForest = () => getCampPoint(242, -4); // Pine trees right behind tent to gather firewood!
 
     let currentX = campSpotFireSeat().x;
     let currentY = campSpotFireSeat().y;
@@ -1354,16 +1357,23 @@
     let action = 'sit_fire';
     let walkStep = 0;
 
+    const setFireState = (state) => {
+      if (cornerCamp) cornerCamp.setAttribute('data-fire', state);
+    };
+
     const actionLabels = {
-      exit_tent: 'Leaving Tent',
+      exit_tent: 'Good Morning!',
+      collect_wood: 'Gathering Log',
+      light_fire: 'Lighting Fire',
       walk_fire: 'Heading to Fire',
       sit_fire: 'By the Fire',
       walk_around: 'Camp Stroll',
       exercise_pushup: 'Push-ups!',
       exercise_jump: 'Jumping!',
       exercise_squat: 'Trail Squats',
-      enter_tent: 'Entering Tent',
-      inside_tent: 'Resting in Tent'
+      extinguish_fire: 'Putting Out Fire',
+      enter_tent: 'Heading to Bed',
+      inside_tent: 'Sleeping'
     };
 
     const setAction = (next, labelOverride = '') => {
@@ -1410,6 +1420,9 @@
       actorH = trekkerActor.offsetHeight || 86;
       const p = action === 'sit_fire' ? campSpotFireSeat()
         : action.startsWith('exercise') ? campSpotExercise()
+        : action === 'extinguish_fire' ? campSpotTendFireLeft()
+        : action === 'light_fire' ? campSpotTendFireRight()
+        : action === 'collect_wood' ? campSpotForest()
         : action === 'inside_tent' || action === 'enter_tent' ? campSpotTentDoor()
         : campSpotFront();
       currentX = targetX = p.x;
@@ -1429,35 +1442,75 @@
         currentY = door.y;
         currentScale = 0.56;
         currentOpacity = 0;
+        trekkerActor.removeAttribute('data-carrying');
         setTentState('open');
-        setAction('exit_tent', 'Leaving Tent');
+        setFireState('out');
+        setAction('exit_tent', 'Good Morning!');
         targetX = front.x;
         targetY = front.y;
         targetScale = 1;
         targetOpacity = 1;
         phaseTimer = setTimeout(() => {
           setTentState('closed');
+          runCyclePhase('collect_wood');
+        }, 3000);
+      } else if (next === 'collect_wood') {
+        // Walk into the pine forest edge right behind the tent, pick up a fresh log, carry it to the fire ring!
+        const forest = campSpotForest();
+        setTentState('closed');
+        setFireState('out');
+        trekkerActor.removeAttribute('data-carrying');
+        setAction('collect_wood', 'Gathering Log');
+        targetX = forest.x;
+        targetY = forest.y;
+        targetScale = 0.88;
+        targetOpacity = 0.92;
+        phaseTimer = setTimeout(() => {
+          trekkerActor.setAttribute('data-carrying', 'log');
+          if (trekkerModePill) trekkerModePill.textContent = 'Carrying Log';
+          const fireSpot = campSpotTendFireRight();
+          targetX = fireSpot.x;
+          targetY = fireSpot.y;
+          targetScale = 1;
+          targetOpacity = 1;
+          phaseTimer = setTimeout(() => runCyclePhase('light_fire'), 5000);
+        }, 5000);
+      } else if (next === 'light_fire') {
+        const fireSpot = campSpotTendFireRight();
+        setAction('light_fire', 'Lighting Fire');
+        setFireState('lighting');
+        targetX = fireSpot.x;
+        targetY = fireSpot.y;
+        targetScale = 1;
+        targetOpacity = 1;
+        facingLeft = true; // face fire ring while igniting
+        phaseTimer = setTimeout(() => {
+          trekkerActor.removeAttribute('data-carrying');
+          setFireState('lit');
           runCyclePhase('walk_fire');
-        }, 2800);
+        }, 7000);
       } else if (next === 'walk_fire') {
         const seat = campSpotFireSeat();
         setTentState('closed');
+        setFireState('lit');
         setAction('walk_fire', 'Heading to Fire');
         targetX = seat.x;
         targetY = seat.y;
         targetScale = 1;
         targetOpacity = 1;
-        phaseTimer = setTimeout(() => runCyclePhase('sit_fire'), 3800);
+        phaseTimer = setTimeout(() => runCyclePhase('sit_fire'), 3500);
       } else if (next === 'sit_fire') {
         const seat = campSpotFireSeat();
         setTentState('closed');
+        setFireState('lit');
+        trekkerActor.removeAttribute('data-carrying');
         setAction('sit_fire', 'By the Fire');
         targetX = seat.x;
         targetY = seat.y;
         targetScale = 1;
         targetOpacity = 1;
         facingLeft = false; // face warm fire
-        phaseTimer = setTimeout(() => runCyclePhase('walk_around'), 7200);
+        phaseTimer = setTimeout(() => runCyclePhase('walk_around'), 10000);
       } else if (next === 'walk_around') {
         walkStep = 0;
         setAction('walk_around', 'Camp Stroll');
@@ -1471,9 +1524,9 @@
           targetOpacity = 1;
           walkStep += 1;
           if (walkStep < pts.length) {
-            phaseTimer = setTimeout(stepLoop, 2600);
+            phaseTimer = setTimeout(stepLoop, 3300);
           } else {
-            phaseTimer = setTimeout(() => runCyclePhase('exercise_pushup'), 2400);
+            phaseTimer = setTimeout(() => runCyclePhase('exercise_pushup'), 3400);
           }
         };
         stepLoop();
@@ -1485,7 +1538,7 @@
         targetScale = 1;
         targetOpacity = 1;
         facingLeft = true; // plank facing campfire clearing
-        phaseTimer = setTimeout(() => runCyclePhase('exercise_jump'), 4800);
+        phaseTimer = setTimeout(() => runCyclePhase('exercise_jump'), 10000);
       } else if (next === 'exercise_jump') {
         const spot = campSpotExercise();
         setAction('exercise_jump', 'Jumping!');
@@ -1493,7 +1546,7 @@
         targetY = spot.y;
         targetScale = 1;
         targetOpacity = 1;
-        phaseTimer = setTimeout(() => runCyclePhase('exercise_squat'), 4400);
+        phaseTimer = setTimeout(() => runCyclePhase('exercise_squat'), 10000);
       } else if (next === 'exercise_squat') {
         const spot = campSpotExercise();
         setAction('exercise_squat', 'Trail Squats');
@@ -1501,31 +1554,48 @@
         targetY = spot.y;
         targetScale = 1;
         targetOpacity = 1;
-        phaseTimer = setTimeout(() => runCyclePhase('enter_tent'), 4600);
+        phaseTimer = setTimeout(() => runCyclePhase('extinguish_fire'), 10000);
+      } else if (next === 'extinguish_fire') {
+        // Walk up to the campfire, crouch, extinguish flames safely before bed!
+        const tendSpot = campSpotTendFireLeft();
+        setAction('extinguish_fire', 'Putting Out Fire');
+        setFireState('extinguishing');
+        targetX = tendSpot.x;
+        targetY = tendSpot.y;
+        targetScale = 1;
+        targetOpacity = 1;
+        facingLeft = false; // face fire ring while putting it out
+        phaseTimer = setTimeout(() => {
+          setFireState('out');
+          runCyclePhase('enter_tent');
+        }, 6000);
       } else if (next === 'enter_tent') {
         const door = campSpotTentDoor();
         setTentState('open');
-        setAction('enter_tent', 'Going to Sleep');
+        setFireState('out');
+        setAction('enter_tent', 'Heading to Bed');
         targetX = door.x;
         targetY = door.y;
         targetScale = 0.56;
         targetOpacity = 0;
-        phaseTimer = setTimeout(() => runCyclePhase('inside_tent'), 2700);
+        phaseTimer = setTimeout(() => runCyclePhase('inside_tent'), 3000);
       } else if (next === 'inside_tent') {
         setTentState('sleeping');
-        setAction('inside_tent', 'Resting in Tent');
+        setFireState('out');
+        setAction('inside_tent', 'Sleeping');
         targetOpacity = 0;
-        phaseTimer = setTimeout(() => runCyclePhase('exit_tent'), 5200);
+        phaseTimer = setTimeout(() => runCyclePhase('exit_tent'), 10000);
       }
     };
 
-    // Start sitting warmly beside the campfire right on load, then cycle continuously!
+    // Start sitting warmly beside the campfire right on load (~10s per activity!)
     setTentState('closed');
+    setFireState('lit');
     setAction('sit_fire', 'By the Fire');
     snapToCurrentPhaseSpot();
     resetIdlePrompt();
     if (!prefersReducedMotion) {
-      phaseTimer = setTimeout(() => runCyclePhase('walk_around'), 6200);
+      phaseTimer = setTimeout(() => runCyclePhase('walk_around'), 10000);
 
       const tickTrekker = (ts = 0) => {
         if (!trekkerLayer.classList.contains('is-hidden')) {
@@ -1557,8 +1627,10 @@
           trekkerActor.style.pointerEvents = currentOpacity > 0.25 ? 'auto' : 'none';
           trekkerActor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
 
-          if (action === 'sit_fire') {
-            facingLeft = false; // always face the warm campfire
+          if (action === 'sit_fire' || action === 'extinguish_fire') {
+            facingLeft = false; // face warm campfire
+          } else if (action === 'light_fire') {
+            facingLeft = true; // face fire ring while lighting sparks
           } else if (dist > 6) {
             facingLeft = dx < 0;
           }

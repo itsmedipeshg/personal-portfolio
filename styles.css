@@ -2706,6 +2706,110 @@ html[data-theme="warm"] .bird-flock {
   100% { opacity: 0; transform: translateY(-22px) translateX(6px) scale(1.1); }
 }
 
+/* Fire state transitions: lit -> extinguishing (steam) -> out (dark) -> lighting (sparks) -> lit */
+.camp-flames {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+}
+.camp-glow,
+.camp-ground-bounce,
+.camp-svg .smoke {
+  transition: opacity 0.9s ease;
+}
+.corner-camp[data-fire="out"] .camp-flames,
+.corner-camp[data-fire="extinguishing"] .camp-flames {
+  opacity: 0;
+  transform: scale(0.08, 0.05);
+}
+.corner-camp[data-fire="out"] .camp-glow,
+.corner-camp[data-fire="extinguishing"] .camp-glow,
+.corner-camp[data-fire="out"] .camp-ground-bounce,
+.corner-camp[data-fire="extinguishing"] .camp-ground-bounce,
+.corner-camp[data-fire="out"] .smoke {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.corner-camp[data-fire="lighting"] .camp-flames {
+  opacity: 0.92;
+  transform: scale(0.68, 0.62);
+}
+
+.camp-steam,
+.camp-sparks {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.corner-camp[data-fire="extinguishing"] .camp-steam { opacity: 1; }
+.corner-camp[data-fire="extinguishing"] .steam { animation: steamRise 1.6s ease-out infinite; }
+.corner-camp[data-fire="extinguishing"] .steam.st2 { animation-delay: 0.35s; }
+.corner-camp[data-fire="extinguishing"] .steam.st3 { animation-delay: 0.7s; }
+@keyframes steamRise {
+  0% { opacity: 0.1; transform: translateY(4px) scale(0.7); }
+  35% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.65); }
+}
+
+.corner-camp[data-fire="lighting"] .camp-sparks { opacity: 1; }
+.corner-camp[data-fire="lighting"] .spk { animation: sparkBurst 0.75s ease-out infinite; }
+.corner-camp[data-fire="lighting"] .spk.sp2 { animation-delay: 0.2s; }
+.corner-camp[data-fire="lighting"] .spk.sp3 { animation-delay: 0.38s; }
+.corner-camp[data-fire="lighting"] .spk.sp4 { animation-delay: 0.55s; }
+@keyframes sparkBurst {
+  0% { opacity: 1; transform: translate(0, 0) scale(1.2); }
+  100% { opacity: 0; transform: translate(0, -18px) scale(0.3); }
+}
+
+/* Held firewood log (shown only while carrying log back from forest trees!) */
+.art-held-log {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.trekker-actor[data-carrying="log"] .art-held-log {
+  opacity: 1;
+}
+.trekker-actor[data-carrying="log"] .art-arm-front {
+  transform: rotate(-56deg) !important;
+  animation: none !important;
+}
+.trekker-actor[data-carrying="log"] .art-forearm-front {
+  transform: rotate(-30deg) !important;
+}
+
+/* Crouching / tending fire pose (extinguish & light fire!) */
+.trekker-actor[data-action="extinguish_fire"] .art-torso,
+.trekker-actor[data-action="light_fire"] .art-torso {
+  transform: translateY(20px) rotate(26deg);
+}
+.trekker-actor[data-action="extinguish_fire"] .art-leg-front,
+.trekker-actor[data-action="light_fire"] .art-leg-front,
+.trekker-actor[data-action="extinguish_fire"] .art-leg-back,
+.trekker-actor[data-action="light_fire"] .art-leg-back {
+  transform: translateY(18px) rotate(-66deg);
+}
+.trekker-actor[data-action="extinguish_fire"] .art-shin-front,
+.trekker-actor[data-action="light_fire"] .art-shin-front,
+.trekker-actor[data-action="extinguish_fire"] .art-shin-back,
+.trekker-actor[data-action="light_fire"] .art-shin-back {
+  transform: rotate(74deg);
+}
+.trekker-actor[data-action="extinguish_fire"] .art-arm-front,
+.trekker-actor[data-action="light_fire"] .art-arm-front {
+  animation: artTendFire 0.9s ease-in-out infinite alternate;
+}
+.trekker-actor[data-action="extinguish_fire"] .art-arm-back,
+.trekker-actor[data-action="light_fire"] .art-arm-back {
+  transform: rotate(-64deg);
+}
+.trekker-actor[data-action="light_fire"] .tk-rig {
+  filter: drop-shadow(3px -1px 8px rgba(255, 190, 88, 0.72));
+}
+@keyframes artTendFire {
+  from { transform: rotate(-48deg); }
+  to { transform: rotate(-68deg); }
+}
+
 .camp-svg .smoke {
   animation: smokeRise 4.2s ease-in-out infinite;
   opacity: 0;
@@ -2794,55 +2898,64 @@ html[data-theme="warm"] .bird-flock {
   transform: scale(1.2, 1.05);
 }
 
-/* 2. NATURAL WALKING STRIDE (Camp stroll, heading to fire, entering & leaving tent!) */
+/* 2. NATURAL WALKING STRIDE (Camp stroll, gathering wood, heading to fire, entering & leaving tent!) */
 .trekker-actor[data-action="walk_fire"] .art-torso,
 .trekker-actor[data-action="walk_around"] .art-torso,
+.trekker-actor[data-action="collect_wood"] .art-torso,
 .trekker-actor[data-action="exit_tent"] .art-torso,
 .trekker-actor[data-action="enter_tent"] .art-torso {
   animation: artWalkBob 0.42s ease-in-out infinite alternate;
 }
 .trekker-actor[data-action="walk_fire"] .art-leg-front,
 .trekker-actor[data-action="walk_around"] .art-leg-front,
+.trekker-actor[data-action="collect_wood"] .art-leg-front,
 .trekker-actor[data-action="exit_tent"] .art-leg-front,
 .trekker-actor[data-action="enter_tent"] .art-leg-front {
   animation: artStrideA 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-leg-back,
 .trekker-actor[data-action="walk_around"] .art-leg-back,
+.trekker-actor[data-action="collect_wood"] .art-leg-back,
 .trekker-actor[data-action="exit_tent"] .art-leg-back,
 .trekker-actor[data-action="enter_tent"] .art-leg-back {
   animation: artStrideB 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-shin-front,
 .trekker-actor[data-action="walk_around"] .art-shin-front,
+.trekker-actor[data-action="collect_wood"] .art-shin-front,
 .trekker-actor[data-action="exit_tent"] .art-shin-front,
 .trekker-actor[data-action="enter_tent"] .art-shin-front {
   animation: artKneeA 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-shin-back,
 .trekker-actor[data-action="walk_around"] .art-shin-back,
+.trekker-actor[data-action="collect_wood"] .art-shin-back,
 .trekker-actor[data-action="exit_tent"] .art-shin-back,
 .trekker-actor[data-action="enter_tent"] .art-shin-back {
   animation: artKneeB 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-arm-front,
 .trekker-actor[data-action="walk_around"] .art-arm-front,
+.trekker-actor[data-action="collect_wood"] .art-arm-front,
 .trekker-actor[data-action="exit_tent"] .art-arm-front,
 .trekker-actor[data-action="enter_tent"] .art-arm-front {
   animation: artArmSwingB 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-arm-back,
 .trekker-actor[data-action="walk_around"] .art-arm-back,
+.trekker-actor[data-action="collect_wood"] .art-arm-back,
 .trekker-actor[data-action="exit_tent"] .art-arm-back,
 .trekker-actor[data-action="enter_tent"] .art-arm-back {
   animation: artArmSwingA 0.84s ease-in-out infinite;
 }
 .trekker-actor[data-action="walk_fire"] .art-forearm-front,
 .trekker-actor[data-action="walk_around"] .art-forearm-front,
+.trekker-actor[data-action="collect_wood"] .art-forearm-front,
 .trekker-actor[data-action="exit_tent"] .art-forearm-front,
 .trekker-actor[data-action="enter_tent"] .art-forearm-front,
 .trekker-actor[data-action="walk_fire"] .art-forearm-back,
 .trekker-actor[data-action="walk_around"] .art-forearm-back,
+.trekker-actor[data-action="collect_wood"] .art-forearm-back,
 .trekker-actor[data-action="exit_tent"] .art-forearm-back,
 .trekker-actor[data-action="enter_tent"] .art-forearm-back {
   transform: rotate(-18deg);
