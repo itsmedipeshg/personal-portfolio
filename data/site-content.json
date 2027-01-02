@@ -1,7 +1,7 @@
 {
   "profile": {
     "name": "Dipesh Ghimire",
-    "eyebrow": "SEO & Digital Marketing",
+    "eyebrow": "Kathmandu, Nepal • SEO & Digital Marketing",
     "heroTitleHtml": "Helping websites earn <em>clear, lasting</em> search visibility.",
     "heroLead": "I'm Dipesh Ghimire, a Jr. SEO Analyst at Delta Creation and independent SEO specialist working on technical audits, content strategy, structured schema, GEO / AEO, and llms.txt AI visibility.",
     "roleMeta": "Jr. SEO Analyst & Freelancer",
@@ -22,13 +22,13 @@
       "period": "2026 – Present",
       "subtitle": "6 Months • nepalfootprintholiday.com",
       "summary": "Ongoing freelance SEO for Nepal trekking and expedition packages. Diagnosed and fixed a broken blog pagination bug hiding newer posts, cleaned up orphaned pages and broken internal links, implemented 6 rich schema types, and deployed llms.txt.",
-      "challenge": "A broken blog pagination system was hiding newer trekking posts from both visitors and search engines, alongside orphaned pages, broken internal links, and pricing inconsistencies that reduced crawlability and user trust.",
       "tags": [
         "Pagination Fix",
         "TouristTrip Schema",
         "Content Refresh",
         "llms.txt / GEO"
       ],
+      "challenge": "A broken blog pagination system was hiding newer trekking posts from both visitors and search engines, alongside orphaned pages, broken internal links, and pricing inconsistencies that reduced crawlability and user trust.",
       "actions": [
         "Identified and resolved the broken blog pagination system to restore visibility of newer posts",
         "Audited and fixed orphaned pages, broken internal links, and pricing inconsistencies",
@@ -44,12 +44,12 @@
       "period": "2025",
       "subtitle": "6 Months • drivingdesk.com",
       "summary": "Developed the complete 0→1 SEO launch strategy for a new SaaS booking platform — covering keyword research for service & landing pages, booking-intent content, analytics setup, indexing, and XML sitemaps.",
-      "challenge": "Launching a brand-new SaaS domain meant zero historical search equity, no analytics/indexing foundation, and no structured content roadmap for booking-related queries.",
       "tags": [
         "Launch Strategy",
         "SaaS SEO",
         "Analytics Setup"
       ],
+      "challenge": "Launching a brand-new SaaS domain meant zero historical search equity, no analytics/indexing foundation, and no structured content roadmap for booking-related queries.",
       "actions": [
         "Developed the launch SEO strategy for the new website",
         "Conducted keyword research across service pages, landing pages, and booking-related queries",
@@ -65,12 +65,12 @@
       "period": "2024 – 2025",
       "subtitle": "Travel & Tours • travelhimalayan.com",
       "summary": "Led complete on-page and technical SEO focused on Kailash Mansarovar Yatra content — high-intent travel articles, metadata CTR improvements, internal linking, indexing checks, and mobile usability.",
-      "challenge": "Competitive pilgrimage and Himalayan travel queries required deeper topical relevance, cleaner internal linking, stronger metadata CTR, and smoother mobile usability.",
       "tags": [
         "On-Page SEO",
         "Technical Audit",
         "Mobile UX"
       ],
+      "challenge": "Competitive pilgrimage and Himalayan travel queries required deeper topical relevance, cleaner internal linking, stronger metadata CTR, and smoother mobile usability.",
       "actions": [
         "Performed keyword research for travel packages and destination-based queries",
         "Wrote SEO-optimized travel articles targeting high-intent Kailash Mansarovar Yatra searches",
@@ -109,7 +109,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Rasuwa, Langtang National Park",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "langtang-valley",
@@ -124,7 +133,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Rasuwa, Langtang Region",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "shey-phoksundo",
@@ -139,7 +157,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Lower Dolpo, Karnali",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "bungee-the-cliff",
@@ -155,7 +182,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Kushma, Parbat / Baglung",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "ride-to-mustang",
@@ -170,7 +206,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Mustang Valley, Gandaki",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "annapurna-base-camp",
@@ -185,7 +230,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Annapurna Sanctuary, Kaski",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "manang-tilicho-lake",
@@ -200,7 +254,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Manang, Annapurna Region",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "mardi-himal-base-camp",
@@ -216,7 +279,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Mardi Ridge, Kaski",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "solo-panchpokhari",
@@ -232,7 +304,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Sindhupalchowk, Bagmati",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "north-abc-camping",
@@ -247,7 +328,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Annapurna North Approach",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "ride-palpa-butwal-lumbini-sauraha",
@@ -263,7 +353,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Palpa → Butwal → Lumbini → Chitwan",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "bhote-koshi-rafting",
@@ -279,7 +378,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Sindhupalchowk, Arniko Highway",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "sailung-trek",
@@ -295,7 +403,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Dolakha / Ramechhap",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "tsho-rolpa-lake",
@@ -311,7 +428,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Rolwaling Valley, Dolakha",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     },
     {
       "id": "gosaikunda-return-ride",
@@ -327,7 +453,16 @@
       "season": "—",
       "altitudeLabel": "Elevation",
       "distanceLabel": "Distance",
-      "seasonLabel": "Season"
+      "seasonLabel": "Season",
+      "region": "Kathmandu → Rasuwa / Gosaikunda",
+      "story": "",
+      "youtubeUrl": "",
+      "itinerary": [
+
+      ],
+      "gallery": [
+
+      ]
     }
   ]
 }
