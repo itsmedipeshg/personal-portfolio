@@ -381,6 +381,19 @@
           hud.textContent = `${Math.abs(mapCfg.center[0]).toFixed(3)}°N, ${Math.abs(mapCfg.center[1]).toFixed(3)}°E • 3D Terrain Mode`;
         }
 
+        if (j.id === 'gosaikunda-2018') {
+          const heroActions = document.querySelector('.j-hero-actions');
+          if (heroActions && !heroActions.querySelector('[href="journey-3d-sample.html"]')) {
+            const btn = document.createElement('a');
+            btn.href = 'journey-3d-sample.html';
+            btn.className = 'j-jump-pill';
+            btn.style.borderColor = 'rgba(242, 196, 125, 0.65)';
+            btn.style.color = '#f2c47d';
+            btn.textContent = '3D Terrain Flythrough & Route Editor →';
+            heroActions.prepend(btn);
+          }
+        }
+
         if (wpList) {
           wpList.innerHTML = `<span class="mono-label" style="margin-bottom:4px;">Route Waypoints</span>` +
             mapCfg.waypoints
