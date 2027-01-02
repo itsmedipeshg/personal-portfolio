@@ -811,9 +811,11 @@
       <span class="trekker-shadow" aria-hidden="true"></span>
 
       <div class="trekker-flip" id="trekker-flip">
-        <!-- Single crisp cutout photo (zero duplicate limbs, smooth natural human motion) -->
+        <!-- Real character video with transparent studio-background keying (+ crisp static fallback) -->
         <div class="tk-rig" id="tk-rig">
-          <img src="assets/dipesh-trekker.png" alt="" class="tk-single-photo" draggable="false" />
+          <img src="assets/dipesh-trekker.png" alt="" class="tk-single-photo tk-fallback-img" id="tk-fallback-img" draggable="false" />
+          <canvas id="tk-video-canvas" class="tk-video-canvas" width="126" height="224" aria-hidden="true"></canvas>
+          <video id="tk-video" src="assets/dipesh-character.mp4" muted loop playsinline preload="auto" aria-hidden="true" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;"></video>
         </div>
       </div>
     </div>

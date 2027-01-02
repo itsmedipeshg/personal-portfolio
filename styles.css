@@ -2612,8 +2612,8 @@ html[data-theme="warm"] .bird-flock {
 /* Cozy Right-Corner Campfire Scene */
 .corner-camp {
   position: fixed;
-  right: 18px;
-  bottom: 64px;
+  right: 16px;
+  bottom: 58px;
   width: 112px;
   height: 60px;
   pointer-events: none;
@@ -2683,13 +2683,13 @@ html[data-theme="warm"] .bird-flock {
   100% { transform: translateY(-28px) translateX(6px) scale(0.45); opacity: 0; }
 }
 
-/* 25% smaller articulated miniature Dipesh character */
+/* Real-video transparent-keyed miniature Dipesh character (mobile responsive!) */
 .trekker-actor {
   position: fixed;
   left: 0;
   top: 0;
-  width: 58px;
-  height: 93px;
+  width: 72px;
+  height: 128px;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
@@ -2699,6 +2699,31 @@ html[data-theme="warm"] .bird-flock {
   user-select: none;
   outline: none;
   z-index: 46;
+}
+
+.tk-video-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tk-rig.has-video .tk-video-canvas {
+  opacity: 1;
+}
+
+.tk-rig.has-video .tk-fallback-img {
+  opacity: 0;
+}
+
+.tk-fallback-img {
+  transition: opacity 0.35s ease;
 }
 
 .trekker-shadow {
@@ -2754,24 +2779,23 @@ html[data-theme="warm"] .bird-flock {
   transform-origin: center bottom;
 }
 
-/* --- ACTION: REST (calm, barely-perceptible real breathing) --- */
-.trekker-actor[data-action="rest"] .tk-rig {
-  animation: tkNaturalBreathe 4.2s ease-in-out infinite;
-}
-
 /* --- ACTION: CAMP / RELAX (relaxed next to right-corner campfire!) --- */
 .trekker-actor[data-action="camp"] .tk-rig {
-  transform: translateY(10px) scale(0.98, 0.96);
-  animation: tkCampCalm 4.8s ease-in-out infinite;
+  transform: translateY(4px);
 }
 .trekker-actor[data-action="camp"] .trekker-shadow {
-  transform: translateX(-50%) scaleX(1.16);
+  transform: translateX(-50%) scaleX(1.12);
   opacity: 0.9;
 }
 
-/* --- ACTION: WALK (slow, grounded real human strolling cadence) --- */
+/* --- ACTION: REST (real video idle already breathes naturally!) --- */
+.trekker-actor[data-action="rest"] .tk-rig {
+  transform: translateY(0);
+}
+
+/* --- ACTION: WALK (calm real human strolling cadence) --- */
 .trekker-actor[data-action="walk"] .tk-rig {
-  animation: tkHumanWalk 1.05s ease-in-out infinite;
+  animation: tkHumanWalk 1.1s ease-in-out infinite;
 }
 
 /* --- ACTION: RUN (smooth light jog, never frantic) --- */
@@ -3245,27 +3269,41 @@ html[data-theme="warm"] .trekker-beam {
 }
 
 /* Responsive Scaling on Mobile */
+@media (max-width: 960px) {
+  .trekker-actor {
+    width: 62px;
+    height: 110px;
+  }
+}
+
 @media (max-width: 760px) {
   .trekker-actor {
-    width: 44px;
-    height: 70px;
-    bottom: 8px;
+    width: 52px;
+    height: 92px;
   }
 
   .corner-camp {
-    right: 10px;
-    bottom: 50px;
-    width: 88px;
-    height: 48px;
+    right: 8px;
+    bottom: 46px;
+    width: 82px;
+    height: 44px;
   }
 
   .trekker-shadow {
-    width: 34px;
+    width: 38px;
     height: 8px;
   }
 
   .trekker-mode-pill {
     display: none;
+  }
+
+  .trekker-bubble {
+    font-size: 0.68rem;
+    padding: 6px 10px;
+    max-width: 170px;
+    white-space: normal;
+    text-align: center;
   }
 
   .trekker-beam {
@@ -3547,8 +3585,8 @@ html[data-theme="warm"] .trekker-beam {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .compass-toast {
-    top: auto;
-    bottom: 52px;
+    top: 84px;
+    bottom: auto;
     left: 12px;
     right: 12px;
     width: auto;
