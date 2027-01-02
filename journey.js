@@ -312,38 +312,69 @@
       document.getElementById('j-side-region').textContent = j.region || 'Nepal';
 
       // =====================================================================
-      // TRUE 3D TERRAIN MAP + MINI ANIMATED HIKER + ROUTE LINE EDITOR
+      // TRUE 3D TERRAIN MAP + MINI ANIMATED HIKER + ADMIN-ONLY ROUTE EDITOR
       // =====================================================================
       const baseCfg = DEFAULT_ROUTES[j.id] || DEFAULT_ROUTES['gosaikunda-2018'];
       const STORAGE_KEY = `journey-route-v1:${j.id}`;
-      let route = baseCfg.route.map((c) => [...c]);
-      let stops = baseCfg.stops.map((s) => ({ ...s, photo: s.photo || bgImg }));
+      const hasPublishedRoute =
+        Array.isArray(j.route) && j.route.length >= 2 && Array.isArray(j.stops) && j.stops.length >= 1;
+      const publishedRoute = (hasPublishedRoute ? j.route : baseCfg.route).map((c) => [...c]);
+      const publishedStops = (hasPublishedRoute ? j.stops : baseCfg.stops).map((s) => ({ ...s, photo: s.photo || bgImg }));
 
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved && Array.isArray(saved.route) && saved.route.length >= 2 && Array.isArray(saved.stops)) {
-          route = saved.route;
-          stops = saved.stops;
-        }
-      } catch {}
+      let route = publishedRoute.map((c) => [...c]);
+      let stops = publishedStops.map((s) => ({ ...s }));
+
+      // Admin authentication state (strictly verified via server HttpOnly session cookie)
+      let isAdmin = false;
+      let serverPublishReady = false;
+      let editMode = false;
+      let editTool = 'relocate'; // 'relocate' | 'add' | 'remove'
+      let selectedRouteIdx = null;
+      const historyStack = [];
 
       let activeIdx = 0;
       let activeRouteIdx = 0;
       let is3D = true;
-      let editMode = false;
       let playTimer = null;
       let glideFrame = null;
       let currentLngLat = [...route[0]];
       let editHandles = [];
-      const addedStack = [];
 
       const toastEl = document.getElementById('j-toast');
       const showToast = (msg) => {
         if (!toastEl) return;
         toastEl.textContent = msg;
-        setTimeout(() => { if (toastEl.textContent === msg) toastEl.textContent = ''; }, 2400);
+        setTimeout(() => { if (toastEl.textContent === msg) toastEl.textContent = ''; }, 3000);
       };
       const getStopCoords = (s) => route[Math.min(route.length - 1, Math.max(0, s.routeIdx))];
+      const snapshotState = () => ({
+        route: route.map((c) => [...c]),
+        stops: stops.map((s) => ({ ...s })),
+        activeIdx,
+        selectedRouteIdx
+      });
+      const pushHistory = () => {
+        historyStack.push(snapshotState());
+        if (historyStack.length > 40) historyStack.shift();
+      };
+      // Insert new point onto the nearest segment so the route never zigzags
+      const findNearestInsertIndex = (pt) => {
+        let bestIdx = route.length;
+        let bestDist = Infinity;
+        for (let i = 0; i < route.length - 1; i++) {
+          const [ax, ay] = route[i];
+          const [bx, by] = route[i + 1];
+          const dx = bx - ax;
+          const dy = by - ay;
+          const lenSq = dx * dx + dy * dy;
+          const t = lenSq > 0 ? Math.max(0, Math.min(1, ((pt[0] - ax) * dx + (pt[1] - ay) * dy) / lenSq)) : 0;
+          const px = ax + t * dx;
+          const py = ay + t * dy;
+          const d = (pt[0] - px) ** 2 + (pt[1] - py) ** 2;
+          if (d < bestDist) { bestDist = d; bestIdx = i + 1; }
+        }
+        return bestIdx;
+      };
 
       const elevSvg = document.getElementById('j-elev-svg');
       const renderElevGraph = () => {
@@ -482,16 +513,109 @@
           }
         };
 
+        const editBtn = document.getElementById('map-edit-btn');
+        const toolbar = document.getElementById('j-edit-toolbar');
+        const editHint = document.getElementById('j-edit-hint');
+        const delSelBtn = document.getElementById('j-ed-del-sel');
+        const addStopWrap = document.getElementById('j-add-stop-wrap');
+        const asStopChk = document.getElementById('j-ed-as-stop');
+        const publishBtn = document.getElementById('j-ed-publish');
+
+        const updateEditUI = () => {
+          document.querySelectorAll('[data-edit-tool]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.editTool === editTool);
+          });
+          if (addStopWrap) addStopWrap.hidden = editTool !== 'add';
+          if (delSelBtn) delSelBtn.disabled = selectedRouteIdx === null || !route[selectedRouteIdx];
+          if (publishBtn) {
+            publishBtn.disabled = !serverPublishReady;
+            publishBtn.title = serverPublishReady
+              ? 'Save permanently to data/site-content.json on GitHub'
+              : 'GITHUB_TOKEN not configured on Vercel — use Save Draft or Copy JSON';
+          }
+          if (editHint) {
+            if (editTool === 'add') {
+              editHint.textContent = asStopChk?.checked
+                ? 'Add Stop Mode: Click anywhere on the map to add a new named stop.'
+                : 'Add Mode: Click anywhere on the map to insert a point on the nearest segment.';
+            } else if (editTool === 'remove') {
+              editHint.textContent = 'Remove Mode: Click any yellow (bend) or green (stop) dot to delete it.';
+            } else if (selectedRouteIdx !== null && route[selectedRouteIdx]) {
+              const linkedStop = stops.find((s) => s.routeIdx === selectedRouteIdx);
+              const [lng, lat] = route[selectedRouteIdx];
+              editHint.textContent = `Selected #${selectedRouteIdx + 1}/${route.length} (${lng.toFixed(5)}, ${lat.toFixed(5)})${linkedStop ? ` • Stop: ${linkedStop.name}` : ' • Route bend'} — drag to relocate.`;
+            } else {
+              editHint.textContent = 'Relocate Mode: Drag any dot to move it, or click a dot to select / remove.';
+            }
+          }
+          map.getCanvas().style.cursor = !editMode ? '' : editTool === 'add' ? 'crosshair' : editTool === 'remove' ? 'not-allowed' : '';
+        };
+
+        const removeRoutePoint = (rIdx) => {
+          if (!isAdmin) return;
+          if (rIdx === null || rIdx < 0 || rIdx >= route.length) return;
+          if (route.length <= 2) {
+            showToast('Route must keep at least 2 points.');
+            return;
+          }
+          const matchingStops = stops.filter((s) => s.routeIdx === rIdx);
+          if (matchingStops.length && stops.length - matchingStops.length < 1) {
+            showToast('Keep at least 1 named stop on the journey.');
+            return;
+          }
+          pushHistory();
+          const removedLabel = matchingStops.length ? `stop "${matchingStops[0].name}"` : `point #${rIdx + 1}`;
+          route.splice(rIdx, 1);
+          if (matchingStops.length) {
+            stops = stops.filter((s) => s.routeIdx !== rIdx);
+          }
+          stops.forEach((s) => {
+            if (s.routeIdx > rIdx) s.routeIdx -= 1;
+            s.routeIdx = Math.max(0, Math.min(route.length - 1, s.routeIdx));
+          });
+          activeIdx = Math.max(0, Math.min(stops.length - 1, activeIdx));
+          activeRouteIdx = stops[activeIdx].routeIdx;
+          currentLngLat = [...route[activeRouteIdx]];
+          hikerMarker.setLngLat(currentLngLat);
+          selectedRouteIdx = null;
+          syncMapSources();
+          renderWaypoints();
+          renderElevGraph();
+          rebuildEditHandles();
+          updateEditUI();
+          showToast(`Removed ${removedLabel}`);
+        };
+
         const rebuildEditHandles = () => {
           editHandles.forEach((m) => m.remove());
           editHandles = [];
-          if (!editMode) return;
+          if (!editMode || !isAdmin) return;
           const stopIdxSet = new Set(stops.map((s) => s.routeIdx));
           route.forEach((coord, rIdx) => {
             const el = document.createElement('div');
-            el.className = `j-route-handle${stopIdxSet.has(rIdx) ? ' stop' : ''}`;
-            const mk = new window.maplibregl.Marker({ element: el, draggable: true }).setLngLat(coord).addTo(map);
+            const cls = ['j-route-handle'];
+            if (stopIdxSet.has(rIdx)) cls.push('stop');
+            if (selectedRouteIdx === rIdx) cls.push('is-selected');
+            if (editTool === 'remove') cls.push('remove-mode');
+            el.className = cls.join(' ');
+            const stopObj = stops.find((s) => s.routeIdx === rIdx);
+            el.title = stopObj
+              ? `${stopObj.name} (#${rIdx + 1}) — ${editTool === 'remove' ? 'Click to remove' : 'Drag to relocate'}`
+              : `Route point #${rIdx + 1} — ${editTool === 'remove' ? 'Click to remove' : 'Drag to relocate'}`;
+
+            const mk = new window.maplibregl.Marker({
+              element: el,
+              draggable: editTool === 'relocate'
+            }).setLngLat(coord).addTo(map);
+
+            mk.on('dragstart', () => {
+              if (!isAdmin) return;
+              pushHistory();
+              selectedRouteIdx = rIdx;
+              updateEditUI();
+            });
             mk.on('drag', () => {
+              if (!isAdmin) return;
               const p = mk.getLngLat();
               route[rIdx] = [Number(p.lng.toFixed(5)), Number(p.lat.toFixed(5))];
               syncMapSources();
@@ -499,6 +623,24 @@
                 currentLngLat = [...route[rIdx]];
                 hikerMarker.setLngLat(currentLngLat);
               }
+              updateEditUI();
+            });
+            el.addEventListener('click', (ev) => {
+              if (!isAdmin) return;
+              ev.stopPropagation();
+              if (editTool === 'remove' || ev.shiftKey) {
+                removeRoutePoint(rIdx);
+                return;
+              }
+              selectedRouteIdx = rIdx;
+              rebuildEditHandles();
+              updateEditUI();
+            });
+            el.addEventListener('contextmenu', (ev) => {
+              if (!isAdmin) return;
+              ev.preventDefault();
+              ev.stopPropagation();
+              removeRoutePoint(rIdx);
             });
             editHandles.push(mk);
           });
@@ -611,16 +753,49 @@
           map.on('mouseleave', 'stops-circle', () => { map.getCanvas().style.cursor = editMode ? 'crosshair' : ''; });
 
           map.on('click', (e) => {
-            if (!editMode) return;
+            if (!editMode || !isAdmin || editTool !== 'add') return;
             if (map.queryRenderedFeatures(e.point, { layers: ['stops-circle', 'stops-label'] }).length) return;
             const c = [Number(e.lngLat.lng.toFixed(5)), Number(e.lngLat.lat.toFixed(5))];
-            const insertAt = Math.min(route.length, stops[activeIdx].routeIdx + 1);
+            const insertAt = findNearestInsertIndex(c);
+            const makeStop = Boolean(asStopChk?.checked);
+            let stopName = '';
+            let elevText = '';
+            let elevNum = 1500;
+            if (makeStop) {
+              const rawName = window.prompt('Enter new stop name (e.g. "Chandanbari View"):', '');
+              if (!rawName || !rawName.trim()) return;
+              stopName = rawName.trim();
+              const rawElev = window.prompt('Optional elevation in meters (e.g. 3330):', '2500') || '';
+              const parsed = parseInt(rawElev.replace(/[^0-9]/g, ''), 10);
+              elevNum = Number.isFinite(parsed) && parsed > 0 ? parsed : 1500;
+              elevText = `~${elevNum.toLocaleString()} m`;
+            }
+            pushHistory();
             route.splice(insertAt, 0, c);
             stops.forEach((s) => { if (s.routeIdx >= insertAt) s.routeIdx += 1; });
-            addedStack.push(insertAt);
+            if (makeStop) {
+              stops.push({
+                name: stopName,
+                note: 'Added stop',
+                elev: elevText,
+                elevNum,
+                routeIdx: insertAt,
+                zoom: 11.2,
+                pitch: 44,
+                bearing: 0,
+                photo: bgImg
+              });
+              stops.sort((a, b) => a.routeIdx - b.routeIdx);
+              activeIdx = stops.findIndex((s) => s.routeIdx === insertAt);
+              activeRouteIdx = insertAt;
+            }
+            selectedRouteIdx = insertAt;
             syncMapSources();
+            renderWaypoints();
+            renderElevGraph();
             rebuildEditHandles();
-            showToast(`Added route bend after ${stops[activeIdx].name}`);
+            updateEditUI();
+            showToast(makeStop ? `Added stop "${stopName}" at point #${insertAt + 1}` : `Added route point #${insertAt + 1}`);
           });
 
           renderWaypoints();
@@ -639,31 +814,123 @@
           }, 4000);
         });
 
-        const editBtn = document.getElementById('map-edit-btn');
-        const toolbar = document.getElementById('j-edit-toolbar');
+        // Verify admin session before unlocking Edit Route controls
+        fetch('/api/admin-session', { credentials: 'include' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((sess) => {
+            if (!sess?.authenticated) return;
+            isAdmin = true;
+            serverPublishReady = Boolean(sess.serverPublishReady);
+            if (editBtn) editBtn.hidden = false;
+            try {
+              const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+              if (saved && Array.isArray(saved.route) && saved.route.length >= 2 && Array.isArray(saved.stops) && saved.stops.length >= 1) {
+                route = saved.route.map((c) => [...c]);
+                stops = saved.stops.map((s) => ({ ...s, photo: s.photo || bgImg }));
+                activeIdx = Math.max(0, Math.min(stops.length - 1, activeIdx));
+                activeRouteIdx = stops[activeIdx].routeIdx;
+                currentLngLat = [...route[activeRouteIdx]];
+                if (map.getSource('route-full')) {
+                  syncMapSources();
+                  renderWaypoints();
+                  renderElevGraph();
+                  hikerMarker.setLngLat(currentLngLat);
+                }
+                showToast('Admin mode active — loaded saved local route draft.');
+              }
+            } catch {}
+            updateEditUI();
+          })
+          .catch(() => {});
+
         editBtn?.addEventListener('click', () => {
+          if (!isAdmin) return;
           editMode = !editMode;
           editBtn.classList.toggle('edit-on', editMode);
           editBtn.textContent = editMode ? '✓ Done' : '✎ Edit Route';
-          toolbar?.classList.toggle('visible', editMode);
-          map.getCanvas().style.cursor = editMode ? 'crosshair' : '';
+          if (toolbar) {
+            toolbar.hidden = !editMode;
+            toolbar.classList.toggle('visible', editMode);
+          }
+          if (editMode) {
+            updatePlaceCard(stops[activeIdx], false);
+          } else {
+            selectedRouteIdx = null;
+            if (window.innerWidth > 900) updatePlaceCard(stops[activeIdx], true);
+          }
           rebuildEditHandles();
+          updateEditUI();
+        });
+
+        document.querySelectorAll('[data-edit-tool]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!isAdmin) return;
+            editTool = btn.dataset.editTool;
+            rebuildEditHandles();
+            updateEditUI();
+          });
+        });
+        asStopChk?.addEventListener('change', updateEditUI);
+        delSelBtn?.addEventListener('click', () => {
+          if (isAdmin && selectedRouteIdx !== null) removeRoutePoint(selectedRouteIdx);
         });
 
         document.getElementById('j-ed-undo')?.addEventListener('click', () => {
-          if (!addedStack.length) return showToast('No added points to undo');
-          const rIdx = addedStack.pop();
-          route.splice(rIdx, 1);
-          stops.forEach((s) => { if (s.routeIdx > rIdx) s.routeIdx -= 1; });
+          if (!isAdmin) return;
+          if (!historyStack.length) return showToast('Nothing to undo');
+          const prevSnap = historyStack.pop();
+          route = prevSnap.route;
+          stops = prevSnap.stops;
+          activeIdx = Math.max(0, Math.min(stops.length - 1, prevSnap.activeIdx));
+          activeRouteIdx = stops[activeIdx].routeIdx;
+          selectedRouteIdx = prevSnap.selectedRouteIdx;
+          currentLngLat = [...route[activeRouteIdx]];
+          hikerMarker.setLngLat(currentLngLat);
           syncMapSources();
+          renderWaypoints();
+          renderElevGraph();
           rebuildEditHandles();
-          showToast('Undid last point');
+          updateEditUI();
+          showToast('Undid last change');
         });
         document.getElementById('j-ed-save')?.addEventListener('click', () => {
+          if (!isAdmin) return;
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ route, stops }));
-          showToast(`Saved route draft for ${j.title}!`);
+          showToast(`Saved local draft for ${j.title}! Click "Publish Live" to update for everyone.`);
+        });
+        publishBtn?.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          if (!serverPublishReady) return showToast('GITHUB_TOKEN is not configured on Vercel yet.');
+          publishBtn.disabled = true;
+          publishBtn.textContent = 'Publishing…';
+          try {
+            const payload = JSON.parse(JSON.stringify(data));
+            payload.travelStories[idx].route = route.map((c) => [...c]);
+            payload.travelStories[idx].stops = stops.map((s) => ({ ...s }));
+            const res = await fetch('/api/admin-publish', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: payload })
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+              showToast(out.error || `Publish failed (HTTP ${res.status})`);
+            } else {
+              data.travelStories[idx].route = payload.travelStories[idx].route;
+              data.travelStories[idx].stops = payload.travelStories[idx].stops;
+              localStorage.removeItem(STORAGE_KEY);
+              showToast(`Published live route for ${j.title}! (Commit ${(out.commitSha || '').slice(0, 7)})`);
+            }
+          } catch {
+            showToast('Network error publishing route.');
+          } finally {
+            publishBtn.textContent = 'Publish Live';
+            updateEditUI();
+          }
         });
         document.getElementById('j-ed-copy')?.addEventListener('click', async () => {
+          if (!isAdmin) return;
           try {
             await navigator.clipboard.writeText(JSON.stringify({ id: j.id, route, stops }, null, 2));
             showToast('Copied route JSON to clipboard!');
@@ -672,14 +939,23 @@
           }
         });
         document.getElementById('j-ed-reset')?.addEventListener('click', () => {
+          if (!isAdmin) return;
+          pushHistory();
           localStorage.removeItem(STORAGE_KEY);
-          route = baseCfg.route.map((c) => [...c]);
-          stops = baseCfg.stops.map((s) => ({ ...s, photo: s.photo || bgImg }));
-          addedStack.length = 0;
+          route = publishedRoute.map((c) => [...c]);
+          stops = publishedStops.map((s) => ({ ...s }));
+          selectedRouteIdx = null;
+          activeIdx = 0;
+          activeRouteIdx = stops[0].routeIdx;
+          currentLngLat = [...route[activeRouteIdx]];
+          hikerMarker.setLngLat(currentLngLat);
           syncMapSources();
+          renderWaypoints();
+          renderElevGraph();
           rebuildEditHandles();
           goToStop(0, true);
-          showToast('Reset to default route');
+          updateEditUI();
+          showToast('Reset to published route');
         });
 
         document.getElementById('map-3d-btn')?.addEventListener('click', () => {

@@ -172,7 +172,7 @@
           </div>
           <div class="j-map-controls" role="group" aria-label="Map controls">
             <button type="button" class="j-ctrl-btn play" id="map-play-btn">&#9654; Play</button>
-            <button type="button" class="j-ctrl-btn" id="map-edit-btn">&#9998; Edit Route</button>
+            <button type="button" class="j-ctrl-btn" id="map-edit-btn" hidden>&#9998; Edit Route</button>
             <button type="button" class="j-ctrl-btn active" id="map-3d-btn">3D Peaks</button>
             <button type="button" class="j-ctrl-btn" id="map-2d-btn">Flat 2D</button>
             <button type="button" class="j-ctrl-btn active" id="map-sat-btn">Satellite</button>
@@ -190,12 +190,25 @@
                 <span class="j-map-hud amber" id="j-map-elev-hud">&mdash; m</span>
               </div>
 
-              <div class="j-edit-toolbar" id="j-edit-toolbar">
-                <span class="j-edit-hint">Edit Mode: Drag green/gold dots to reshape the line, or click the map to add a point.</span>
-                <button type="button" class="j-edit-btn" id="j-ed-undo">Undo</button>
-                <button type="button" class="j-edit-btn" id="j-ed-save">Save Draft</button>
-                <button type="button" class="j-edit-btn" id="j-ed-copy">Copy JSON</button>
-                <button type="button" class="j-edit-btn warn" id="j-ed-reset">Reset</button>
+              <div class="j-edit-toolbar" id="j-edit-toolbar" hidden>
+                <div class="j-edit-row">
+                  <button type="button" class="j-tool-pill active" data-edit-tool="relocate" id="j-tool-relocate">&#8644; Relocate</button>
+                  <button type="button" class="j-tool-pill add" data-edit-tool="add" id="j-tool-add">&#43; Add</button>
+                  <button type="button" class="j-tool-pill remove" data-edit-tool="remove" id="j-tool-remove">&#8722; Remove</button>
+                  <label class="j-edit-check" id="j-add-stop-wrap" hidden>
+                    <input type="checkbox" id="j-ed-as-stop" />
+                    <span>As named stop</span>
+                  </label>
+                </div>
+                <span class="j-edit-hint" id="j-edit-hint">Drag any dot to relocate it. Right-click or Shift+click a dot to remove.</span>
+                <div class="j-edit-row">
+                  <button type="button" class="j-edit-btn warn" id="j-ed-del-sel" disabled>Remove Selected</button>
+                  <button type="button" class="j-edit-btn" id="j-ed-undo">Undo</button>
+                  <button type="button" class="j-edit-btn" id="j-ed-save">Save Draft</button>
+                  <button type="button" class="j-edit-btn primary" id="j-ed-publish">Publish Live</button>
+                  <button type="button" class="j-edit-btn" id="j-ed-copy">Copy JSON</button>
+                  <button type="button" class="j-edit-btn warn" id="j-ed-reset">Reset</button>
+                </div>
               </div>
 
               <aside class="j-place-card hidden" id="j-place-card" aria-live="polite">
