@@ -1334,8 +1334,8 @@
     };
 
     const campSpotFireSeat = () => getCampPoint(36, 4);
-    const campSpotFront = () => getCampPoint(144, 6);
-    const campSpotExercise = () => getCampPoint(126, 6);
+    const campSpotFront = () => getCampPoint(148, 6);
+    const campSpotExercise = () => getCampPoint(148, 6); // Open clearing aside the sitting log!
     const campSpotMidLeft = () => getCampPoint(62, 6);
     const campSpotTentDoor = () => getCampPoint(190, -2);
 
@@ -1359,7 +1359,9 @@
       walk_fire: 'Heading to Fire',
       sit_fire: 'By the Fire',
       walk_around: 'Camp Stroll',
-      exercise: 'Trail Warm-up',
+      exercise_pushup: 'Push-ups!',
+      exercise_jump: 'Jumping!',
+      exercise_squat: 'Trail Squats',
       enter_tent: 'Entering Tent',
       inside_tent: 'Resting in Tent'
     };
@@ -1407,7 +1409,7 @@
       actorW = trekkerActor.offsetWidth || 48;
       actorH = trekkerActor.offsetHeight || 86;
       const p = action === 'sit_fire' ? campSpotFireSeat()
-        : action === 'exercise' ? campSpotExercise()
+        : action.startsWith('exercise') ? campSpotExercise()
         : action === 'inside_tent' || action === 'enter_tent' ? campSpotTentDoor()
         : campSpotFront();
       currentX = targetX = p.x;
@@ -1471,18 +1473,35 @@
           if (walkStep < pts.length) {
             phaseTimer = setTimeout(stepLoop, 2600);
           } else {
-            phaseTimer = setTimeout(() => runCyclePhase('exercise'), 2600);
+            phaseTimer = setTimeout(() => runCyclePhase('exercise_pushup'), 2400);
           }
         };
         stepLoop();
-      } else if (next === 'exercise') {
+      } else if (next === 'exercise_pushup') {
         const spot = campSpotExercise();
-        setAction('exercise', 'Trail Warm-up');
+        setAction('exercise_pushup', 'Push-ups!');
         targetX = spot.x;
         targetY = spot.y;
         targetScale = 1;
         targetOpacity = 1;
-        phaseTimer = setTimeout(() => runCyclePhase('enter_tent'), 6500);
+        facingLeft = true; // plank facing campfire clearing
+        phaseTimer = setTimeout(() => runCyclePhase('exercise_jump'), 4800);
+      } else if (next === 'exercise_jump') {
+        const spot = campSpotExercise();
+        setAction('exercise_jump', 'Jumping!');
+        targetX = spot.x;
+        targetY = spot.y;
+        targetScale = 1;
+        targetOpacity = 1;
+        phaseTimer = setTimeout(() => runCyclePhase('exercise_squat'), 4400);
+      } else if (next === 'exercise_squat') {
+        const spot = campSpotExercise();
+        setAction('exercise_squat', 'Trail Squats');
+        targetX = spot.x;
+        targetY = spot.y;
+        targetScale = 1;
+        targetOpacity = 1;
+        phaseTimer = setTimeout(() => runCyclePhase('enter_tent'), 4600);
       } else if (next === 'enter_tent') {
         const door = campSpotTentDoor();
         setTentState('open');

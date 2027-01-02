@@ -2848,17 +2848,137 @@ html[data-theme="warm"] .bird-flock {
   transform: rotate(-18deg);
 }
 
-/* 3. EXERCISE (Deep realistic knee squats + overhead arm stretch!) */
+/* 3A. EXERCISE: TRAIL SQUATS + OVERHEAD STRETCH */
+.trekker-actor[data-action="exercise_squat"] .tk-rig,
+.trekker-actor[data-action="exercise"] .tk-rig { filter: drop-shadow(0 0 8px rgba(110, 212, 156, 0.45)); }
+.trekker-actor[data-action="exercise_squat"] .art-torso,
 .trekker-actor[data-action="exercise"] .art-torso { animation: artSquatTorso 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-leg-front,
 .trekker-actor[data-action="exercise"] .art-leg-front { animation: artSquatThigh 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-leg-back,
 .trekker-actor[data-action="exercise"] .art-leg-back { animation: artSquatThigh 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-shin-front,
 .trekker-actor[data-action="exercise"] .art-shin-front { animation: artSquatShin 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-shin-back,
 .trekker-actor[data-action="exercise"] .art-shin-back { animation: artSquatShin 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-arm-front,
 .trekker-actor[data-action="exercise"] .art-arm-front { animation: artExerciseArmF 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-arm-back,
 .trekker-actor[data-action="exercise"] .art-arm-back { animation: artExerciseArmB 1.8s ease-in-out infinite; }
+.trekker-actor[data-action="exercise_squat"] .art-forearm-front,
+.trekker-actor[data-action="exercise_squat"] .art-forearm-back,
 .trekker-actor[data-action="exercise"] .art-forearm-front,
 .trekker-actor[data-action="exercise"] .art-forearm-back { transform: rotate(-14deg); }
+.trekker-actor[data-action="exercise_squat"] .art-shadow,
 .trekker-actor[data-action="exercise"] .art-shadow { animation: artSquatShadow 1.8s ease-in-out infinite; }
+
+/* 3B. EXERCISE: PUSH-UPS (Ground plank lowering & pressing back up!) */
+.trekker-actor[data-action="exercise_pushup"] .tk-rig {
+  filter: drop-shadow(0 0 8px rgba(242, 196, 125, 0.45));
+}
+.trekker-actor[data-action="exercise_pushup"] .tk-art-svg {
+  transform-box: view-box;
+  transform-origin: 42px 116px;
+  animation: artPushupWhole 1.4s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_pushup"] .art-arm-front {
+  transform: rotate(-86deg);
+  animation: artPushupArmF 1.4s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_pushup"] .art-arm-back {
+  transform: rotate(-92deg);
+  animation: artPushupArmB 1.4s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_pushup"] .art-forearm-front,
+.trekker-actor[data-action="exercise_pushup"] .art-forearm-back {
+  animation: artPushupElbow 1.4s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_pushup"] .art-head {
+  transform: rotate(-28deg);
+}
+.trekker-actor[data-action="exercise_pushup"] .art-leg-front,
+.trekker-actor[data-action="exercise_pushup"] .art-leg-back,
+.trekker-actor[data-action="exercise_pushup"] .art-shin-front,
+.trekker-actor[data-action="exercise_pushup"] .art-shin-back {
+  transform: rotate(0deg);
+}
+.trekker-actor[data-action="exercise_pushup"] .art-shadow {
+  transform: translate(12px, -36px) scale(1.65, 1.0);
+  opacity: 0.45;
+}
+
+@keyframes artPushupWhole {
+  0%, 100% { transform: translateY(-2px) rotate(72deg); }
+  50% { transform: translateY(10px) rotate(82deg); }
+}
+@keyframes artPushupArmF {
+  0%, 100% { transform: rotate(-64deg); }
+  50% { transform: rotate(-108deg); }
+}
+@keyframes artPushupArmB {
+  0%, 100% { transform: rotate(-70deg); }
+  50% { transform: rotate(-114deg); }
+}
+@keyframes artPushupElbow {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(52deg); }
+}
+
+/* 3C. EXERCISE: ENERGETIC JUMP / JUMPING JACKS */
+.trekker-actor[data-action="exercise_jump"] .tk-rig {
+  filter: drop-shadow(0 0 10px rgba(110, 212, 156, 0.55));
+}
+.trekker-actor[data-action="exercise_jump"] .art-torso {
+  animation: artJumpTorso 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-leg-front {
+  animation: artJumpLegF 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-leg-back {
+  animation: artJumpLegB 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-shin-front,
+.trekker-actor[data-action="exercise_jump"] .art-shin-back {
+  animation: artJumpKnee 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-arm-front {
+  animation: artJumpArmF 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-arm-back {
+  animation: artJumpArmB 0.85s ease-in-out infinite;
+}
+.trekker-actor[data-action="exercise_jump"] .art-shadow {
+  animation: artJumpShadow 0.85s ease-in-out infinite;
+}
+
+@keyframes artJumpTorso {
+  0%, 100% { transform: translateY(8px) rotate(4deg); }
+  45%, 55% { transform: translateY(-20px) rotate(0deg); }
+}
+@keyframes artJumpLegF {
+  0%, 100% { transform: translateY(7px) rotate(-22deg); }
+  45%, 55% { transform: translateY(-19px) rotate(22deg); }
+}
+@keyframes artJumpLegB {
+  0%, 100% { transform: translateY(7px) rotate(-18deg); }
+  45%, 55% { transform: translateY(-19px) rotate(-22deg); }
+}
+@keyframes artJumpKnee {
+  0%, 100% { transform: rotate(24deg); }
+  45%, 55% { transform: rotate(6deg); }
+}
+@keyframes artJumpArmF {
+  0%, 100% { transform: rotate(12deg); }
+  45%, 55% { transform: rotate(-162deg); }
+}
+@keyframes artJumpArmB {
+  0%, 100% { transform: rotate(-8deg); }
+  45%, 55% { transform: rotate(-152deg); }
+}
+@keyframes artJumpShadow {
+  0%, 100% { transform: scale(1.18); opacity: 0.62; }
+  45%, 55% { transform: scale(0.65); opacity: 0.25; }
+}
 
 /* Action Keyframes */
 @keyframes artSitBreathe {
