@@ -4125,3 +4125,31 @@ html[data-theme="warm"] .journey-plate {
     font-size: 1.16rem;
   }
 }
+
+/* Clickable journey card link to dedicated 3D story page */
+.journey-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.journey-link {
+  margin-top: auto;
+  padding-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.journey-card:hover .journey-link {
+  gap: 10px;
+  color: var(--amber-bright);
+}

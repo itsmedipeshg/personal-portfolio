@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journey Story — Dipesh Ghimire | Personal Space</title>
+  <meta name="description" content="Interactive 3D travel story template with route map, day-by-day itinerary, photo gallery, and YouTube vlog player for Dipesh Ghimire's Nepal journeys." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#050a08" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/dipesh-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Open-Source Interactive Map (Zero API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="journey.css" />
+</head>
+<body>
+  <canvas id="spores-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="moon-wash" aria-hidden="true"></div>
+  <div class="dark-sweep" id="dark-sweep" aria-hidden="true"></div>
+
+  <header class="site-header scrolled" id="site-header">
+    <div class="container nav-inner">
+      <a href="personal-space.html" class="brand" aria-label="Back to Personal Space — Dipesh Ghimire">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" class="brand-logo-svg">
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M35 28 L82 36 L47 68 Z" stroke="var(--emerald)" stroke-width="4.4" />
+              <path d="M27 11 C31 19 26 29 14 29 C24 33 36 26 33 14 C32 11.5 29.5 10 27 11 Z" fill="var(--text-primary)" />
+              <path d="M77 28 A10.5 10.5 0 1 1 79 44" stroke="var(--amber-bright)" stroke-width="3.8" />
+              <g stroke="var(--amber-bright)" stroke-width="3">
+                <line x1="78" y1="22" x2="73" y2="14" />
+                <line x1="86" y1="20" x2="86" y2="12" />
+                <line x1="94" y1="23" x2="99" y2="16" />
+                <line x1="99" y1="30" x2="107" y2="28" />
+                <line x1="99" y1="38" x2="108" y2="39" />
+                <line x1="95" y1="45" x2="101" y2="52" />
+                <line x1="87" y1="49" x2="86" y2="57" />
+              </g>
+              <path d="M55 48 C59 44 52 40 46 42 C38 45 34 55 37 64 C40 73 45 81 36 90 C28 98 30 106 22 112" stroke="var(--text-primary)" stroke-width="4" />
+            </g>
+          </svg>
+        </span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong class="brand-name"><span class="bn-first">Dipesh</span> <em class="bn-last">Ghimire</em></strong>
+          <span class="brand-sub">Trail Story</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Me</a></li>
+          <li><a href="portfolio.html" class="nav-link">Portfolio</a></li>
+          <li><a href="blog.html" class="nav-link">Blog</a></li>
+          <li><a href="personal-space.html#travel-journey" class="nav-cta">All 15 Journeys</a></li>
+        </ul>
+        <button type="button" class="moon-toggle" id="moon-toggle" aria-pressed="false" aria-label="Toggle warm moon glow theme">
+          <span class="moon-halo" aria-hidden="true"></span>
+          <svg class="moon-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="moon-grad-dark" cx="35%" cy="32%" r="70%">
+                <stop offset="0%" stop-color="#e8f3ee" />
+                <stop offset="65%" stop-color="#b4cec2" />
+                <stop offset="100%" stop-color="#6f9082" />
+              </radialGradient>
+              <radialGradient id="moon-grad-warm" cx="42%" cy="38%" r="68%">
+                <stop offset="0%" stop-color="#fff4c7" />
+                <stop offset="55%" stop-color="#f7c46a" />
+                <stop offset="100%" stop-color="#d48332" />
+              </radialGradient>
+            </defs>
+            <circle class="moon-disc" cx="20" cy="20" r="11.5" fill="url(#moon-grad-dark)" />
+            <circle class="moon-shadow" cx="25.5" cy="15.5" r="10" fill="#07120e" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="j-main">
+    <div class="container">
+      <!-- Top Back & Chapter Switcher -->
+      <div class="j-topbar">
+        <a href="personal-space.html#travel-journey" class="j-back">&larr; Back to All 15 Journeys</a>
+        <div class="j-chapter-nav">
+          <a href="#" class="j-chapter-btn" id="j-prev-top">&larr; Prev</a>
+          <span id="j-chapter-count">01 / 15</span>
+          <a href="#" class="j-chapter-btn" id="j-next-top">Next &rarr;</a>
+        </div>
+      </div>
+
+      <!-- 01. 3D Interactive Hero Card -->
+      <section class="j-hero" aria-labelledby="j-title">
+        <div class="j-hero-stage">
+          <div class="j-hero-card" id="j-hero-card">
+            <img src="assets/hero-forest.jpg" alt="" class="j-hero-bg" id="j-hero-bg" />
+            <div class="j-hero-scrim" aria-hidden="true"></div>
+            <div class="j-hero-glare" aria-hidden="true"></div>
+            <div class="j-hero-content">
+              <div class="j-hero-badges">
+                <span class="j-num-pill" id="j-num">CHAPTER 01</span>
+                <span class="story-badge" id="j-badge">First Trek</span>
+                <span class="mono-label" id="j-date-badge">2018</span>
+              </div>
+              <h1 class="j-hero-title" id="j-title">Loading journey&hellip;</h1>
+              <p class="j-hero-summary" id="j-summary"></p>
+              <div class="j-hero-actions">
+                <a href="#story" class="j-jump-pill">Personal Story</a>
+                <a href="#route-map" class="j-jump-pill">3D Route Map</a>
+                <a href="#itinerary" class="j-jump-pill">Itinerary</a>
+                <a href="#photos" class="j-jump-pill">Photos</a>
+                <a href="#video" class="j-jump-pill">YouTube Video</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="j-facts" id="j-facts"></div>
+      </section>
+
+      <div class="j-template-note">
+        <strong>Template Ready:</strong> Your interactive 3D journey page is live with real regional map coordinates. Fill in your full story, real day-by-day itinerary, photos, and YouTube link anytime inside <code>data/site-content.json</code> (or send them to me and I&rsquo;ll update this page for you!).
+      </div>
+
+      <!-- 02. Personal Story -->
+      <section id="story" class="j-section">
+        <div class="j-sec-head">
+          <div>
+            <span class="section-kicker">01 &mdash; Personal Story</span>
+            <h2>Notes from the <em>actual trail</em>.</h2>
+          </div>
+        </div>
+        <div class="j-story-card glass-card">
+          <div class="j-story-prose" id="j-story-prose"></div>
+          <aside class="j-story-side">
+            <div class="j-side-block">
+              <span class="mono-label">Region</span>
+              <strong id="j-side-region">Nepal</strong>
+            </div>
+            <div class="j-side-block">
+              <span class="mono-label">When</span>
+              <strong id="j-side-when">To be added</strong>
+            </div>
+            <div class="j-side-block">
+              <span class="mono-label">Distance</span>
+              <strong id="j-side-dist">To be added</strong>
+            </div>
+            <div class="j-side-block">
+              <span class="mono-label">Update This Story</span>
+              <p>Open <a href="admin.html" style="color:var(--amber-bright);text-decoration:underline;">admin.html</a> or edit <code>data/site-content.json</code>.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 03. Interactive 3D Tilt Route Map -->
+      <section id="route-map" class="j-section">
+        <div class="j-sec-head">
+          <div>
+            <span class="section-kicker">02 &mdash; Interactive Route Map</span>
+            <h2>Explore the terrain in <em>3D perspective</em>.</h2>
+          </div>
+          <div class="j-map-toggle" role="group" aria-label="Map perspective toggle">
+            <button type="button" class="j-mode-btn" id="map-2d-btn">Flat 2D</button>
+            <button type="button" class="j-mode-btn active" id="map-3d-btn">3D Terrain</button>
+          </div>
+        </div>
+
+        <div class="j-map-layout">
+          <div class="j-map-perspective is-3d" id="j-map-perspective">
+            <div class="j-map-frame">
+              <div id="journey-map" aria-label="Interactive topographic route map"></div>
+              <div class="j-map-hud" id="j-map-hud">Loading coordinates&hellip;</div>
+            </div>
+          </div>
+          <aside class="j-waypoints glass-card" id="j-waypoints"></aside>
+        </div>
+      </section>
+
+      <!-- 04. Day-by-Day Interactive Itinerary -->
+      <section id="itinerary" class="j-section">
+        <div class="j-sec-head">
+          <div>
+            <span class="section-kicker">03 &mdash; Day-by-Day Itinerary</span>
+            <h2>Step through the <em>route timeline</em>.</h2>
+          </div>
+        </div>
+        <div class="j-itinerary" id="j-itinerary"></div>
+      </section>
+
+      <!-- 05. 3D Photo Gallery Deck -->
+      <section id="photos" class="j-section">
+        <div class="j-sec-head">
+          <div>
+            <span class="section-kicker">04 &mdash; Photo Gallery</span>
+            <h2>Snapshots from the <em>journey</em>.</h2>
+          </div>
+        </div>
+        <div class="j-gallery" id="j-gallery"></div>
+      </section>
+
+      <!-- 06. YouTube Video Embed -->
+      <section id="video" class="j-section">
+        <div class="j-sec-head">
+          <div>
+            <span class="section-kicker">05 &mdash; Trail Film</span>
+            <h2>Watch on <em>YouTube</em>.</h2>
+          </div>
+        </div>
+        <div class="j-video-wrap">
+          <div class="j-video-frame" id="j-video-frame"></div>
+        </div>
+      </section>
+
+      <!-- Prev / Next Journey Cards -->
+      <nav class="j-pager" id="j-pager" aria-label="Previous and next journeys"></nav>
+
+      <footer class="site-footer" style="margin-top:40px;">
+        <p class="footer-brand">
+          <span>&copy; <span id="year">2027</span> Dipesh Ghimire &mdash; Personal Space &bull; Nepal Trails Since 2018.</span>
+        </p>
+        <a href="personal-space.html#travel-journey" class="back-top">&larr; All 15 Journeys</a>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Full-screen Photo Lightbox -->
+  <dialog id="j-lightbox" class="j-lightbox" aria-label="Photo viewer">
+    <div class="j-lightbox-inner">
+      <button type="button" class="modal-close" id="j-lightbox-close" aria-label="Close photo">&times;</button>
+      <img src="" alt="" id="j-lightbox-img" />
+      <div class="j-lightbox-caption" id="j-lightbox-caption"></div>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="journey.js" defer></script>
+</body>
+</html>
