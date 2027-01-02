@@ -460,7 +460,7 @@ html[data-theme="warm"] .j-hero-bg {
   color: var(--text-primary);
 }
 
-.j-wp-btn span {
+.j-wp-btn div span {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -866,4 +866,249 @@ html[data-theme="warm"] .j-hero-bg {
     min-height: 320px;
     padding: 24px 20px;
   }
+}
+
+/* ==========================================================================
+   True WebGL 3D Terrain Map + Animated Mini Hiker + Route Editor (All 15 Pages)
+   ========================================================================== */
+.j-map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.j-ctrl-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 18, 14, 0.85);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.j-ctrl-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+.j-ctrl-btn.active { background: rgba(110, 212, 156, 0.18); border-color: var(--emerald); color: var(--emerald); }
+.j-ctrl-btn.edit-on { background: rgba(242, 196, 125, 0.22); border-color: var(--amber-bright); color: var(--amber-bright); }
+.j-ctrl-btn.play { background: linear-gradient(135deg, var(--amber), #c8863c); border-color: transparent; color: #07120e; font-weight: 700; }
+
+.j-map3d-shell {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+}
+
+.j-map3d-stage {
+  position: relative;
+  height: clamp(360px, 52vh, 510px);
+  width: 100%;
+  background: #07120e;
+}
+
+#journey-map {
+  width: 100%;
+  height: 100%;
+}
+
+.j-map-hud-group {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.j-map-hud-group .j-map-hud {
+  position: static;
+}
+
+.j-map-hud.amber {
+  border-color: rgba(242, 196, 125, 0.45);
+  color: var(--amber-bright);
+}
+
+.j-edit-toolbar {
+  position: absolute;
+  top: 52px;
+  left: 12px;
+  z-index: 16;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(7, 16, 12, 0.94);
+  border: 1px solid rgba(242, 196, 125, 0.55);
+  backdrop-filter: blur(12px);
+  max-width: calc(100% - 76px);
+}
+.j-edit-toolbar.visible { display: flex; }
+.j-edit-hint { font-family: var(--font-mono); font-size: 0.64rem; color: var(--amber-bright); width: 100%; margin-bottom: 2px; }
+.j-edit-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(16, 34, 26, 0.92);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  cursor: pointer;
+}
+.j-edit-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+.j-edit-btn.warn:hover { border-color: #f07b6b; color: #f07b6b; }
+
+.j-route-handle {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f2c47d;
+  border: 2.5px solid #050a08;
+  box-shadow: 0 0 10px rgba(242, 196, 125, 0.8);
+  cursor: grab;
+}
+.j-route-handle.stop {
+  width: 18px;
+  height: 18px;
+  background: #6ed49c;
+  box-shadow: 0 0 14px rgba(110, 212, 156, 0.9);
+}
+
+/* Place Photo Preview Card inside 3D map */
+.j-place-card {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: min(268px, calc(100% - 28px));
+  z-index: 14;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(7, 16, 12, 0.94);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+.j-place-card.hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.j-place-media { position: relative; height: 112px; overflow: hidden; background: #0c1913; }
+.j-place-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.j-place-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(5,10,8,0.7)); }
+.j-place-elev {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(5, 10, 8, 0.86);
+  border: 1px solid rgba(242, 196, 125, 0.5);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--amber-bright);
+}
+.j-place-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.24);
+  background: rgba(5, 10, 8, 0.8);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.j-place-body { padding: 11px 14px 13px; }
+.j-place-body h3 { font-family: var(--font-display); font-size: 1.12rem; margin: 3px 0 4px; }
+.j-place-body p { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--text-secondary); }
+
+/* Elevation Profile Bar */
+.j-elev-bar {
+  background: rgba(6, 14, 11, 0.96);
+  border-top: 1px solid var(--border-subtle);
+  padding: 10px 16px 8px;
+}
+.j-elev-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.j-elev-svg { width: 100%; height: 64px; overflow: visible; display: block; }
+.j-elev-node { cursor: pointer; }
+
+/* Animated Miniature Curly-Haired Trekker Character on 3D Trail Line */
+.mini-hiker {
+  position: relative;
+  width: 46px;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.mini-hiker-alt {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(5, 10, 8, 0.92);
+  border: 1px solid var(--amber-bright);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: var(--amber-bright);
+  white-space: nowrap;
+  margin-bottom: 1px;
+}
+.mini-hiker-flip { width: 38px; height: 46px; transition: transform 0.25s ease; }
+.mini-hiker-flip.left { transform: scaleX(-1); }
+.mini-hiker-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.72)); }
+.mini-hiker-svg .mh-leg-a,
+.mini-hiker-svg .mh-leg-b,
+.mini-hiker-svg .mh-arm-a,
+.mini-hiker-svg .mh-arm-b { transform-box: fill-box; transform-origin: center top; }
+.mini-hiker-svg .mh-body { transform-box: fill-box; transform-origin: center bottom; animation: mhIdleBreathe 2.8s ease-in-out infinite; }
+.mini-hiker.walking .mh-body { animation: mhBounce 0.32s ease-in-out infinite alternate; }
+.mini-hiker.walking .mh-leg-a { animation: mhStrideA 0.56s ease-in-out infinite; }
+.mini-hiker.walking .mh-leg-b { animation: mhStrideB 0.56s ease-in-out infinite; }
+.mini-hiker.walking .mh-arm-a { animation: mhStrideB 0.56s ease-in-out infinite; }
+.mini-hiker.walking .mh-arm-b { animation: mhStrideA 0.56s ease-in-out infinite; }
+
+@keyframes mhIdleBreathe { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-1.5px);} }
+@keyframes mhBounce { from{transform:translateY(0) rotate(2deg);} to{transform:translateY(-3.5px) rotate(4deg);} }
+@keyframes mhStrideA { 0%,100%{transform:rotate(-24deg);} 50%{transform:rotate(24deg);} }
+@keyframes mhStrideB { 0%,100%{transform:rotate(24deg);} 50%{transform:rotate(-24deg);} }
+
+.j-toast {
+  margin: 12px 0 0;
+  min-height: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--emerald);
+}
+
+@media (max-width: 640px) {
+  .j-map3d-stage { height: 340px; }
+  .j-place-media { display: none; }
+  .j-place-body { padding: 10px 38px 10px 12px; }
 }

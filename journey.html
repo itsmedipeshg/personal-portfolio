@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet Open-Source Interactive Map (Zero API Key) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- MapLibre GL JS (True WebGL 3D Terrain — Zero API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="journey.css" />
 </head>
@@ -163,28 +163,67 @@
         </div>
       </section>
 
-      <!-- 03. Interactive 3D Tilt Route Map -->
+      <!-- 03. Interactive 3D Terrain Map + Animated Mini Hiker + Route Editor -->
       <section id="route-map" class="j-section">
         <div class="j-sec-head">
           <div>
-            <span class="section-kicker">02 &mdash; Interactive Route Map</span>
+            <span class="section-kicker">02 &mdash; Interactive 3D Route Map</span>
             <h2>Explore the terrain in <em>3D perspective</em>.</h2>
           </div>
-          <div class="j-map-toggle" role="group" aria-label="Map perspective toggle">
-            <button type="button" class="j-mode-btn" id="map-2d-btn">Flat 2D</button>
-            <button type="button" class="j-mode-btn active" id="map-3d-btn">3D Terrain</button>
+          <div class="j-map-controls" role="group" aria-label="Map controls">
+            <button type="button" class="j-ctrl-btn play" id="map-play-btn">&#9654; Play</button>
+            <button type="button" class="j-ctrl-btn" id="map-edit-btn">&#9998; Edit Route</button>
+            <button type="button" class="j-ctrl-btn active" id="map-3d-btn">3D Peaks</button>
+            <button type="button" class="j-ctrl-btn" id="map-2d-btn">Flat 2D</button>
+            <button type="button" class="j-ctrl-btn active" id="map-sat-btn">Satellite</button>
+            <button type="button" class="j-ctrl-btn" id="map-topo-btn">Topo</button>
           </div>
         </div>
 
         <div class="j-map-layout">
-          <div class="j-map-perspective is-3d" id="j-map-perspective">
-            <div class="j-map-frame">
-              <div id="journey-map" aria-label="Interactive topographic route map"></div>
-              <div class="j-map-hud" id="j-map-hud">Loading coordinates&hellip;</div>
+          <div class="j-map3d-shell glass-card">
+            <div class="j-map3d-stage">
+              <div id="journey-map" aria-label="Interactive 3D topographic route map"></div>
+
+              <div class="j-map-hud-group">
+                <span class="j-map-hud" id="j-map-hud">Loading 3D peaks&hellip;</span>
+                <span class="j-map-hud amber" id="j-map-elev-hud">&mdash; m</span>
+              </div>
+
+              <div class="j-edit-toolbar" id="j-edit-toolbar">
+                <span class="j-edit-hint">Edit Mode: Drag green/gold dots to reshape the line, or click the map to add a point.</span>
+                <button type="button" class="j-edit-btn" id="j-ed-undo">Undo</button>
+                <button type="button" class="j-edit-btn" id="j-ed-save">Save Draft</button>
+                <button type="button" class="j-edit-btn" id="j-ed-copy">Copy JSON</button>
+                <button type="button" class="j-edit-btn warn" id="j-ed-reset">Reset</button>
+              </div>
+
+              <aside class="j-place-card hidden" id="j-place-card" aria-live="polite">
+                <button type="button" class="j-place-close" id="j-pc-close" aria-label="Close place photo">&times;</button>
+                <div class="j-place-media">
+                  <img src="assets/hero-forest.jpg" alt="" id="j-pc-img" />
+                  <span class="j-place-elev" id="j-pc-elev"></span>
+                </div>
+                <div class="j-place-body">
+                  <span class="mono-label" id="j-pc-kicker"></span>
+                  <h3 id="j-pc-title"></h3>
+                  <p id="j-pc-desc"></p>
+                </div>
+              </aside>
+            </div>
+
+            <div class="j-elev-bar">
+              <div class="j-elev-head">
+                <span>Elevation Profile &mdash; Click any stop</span>
+                <span id="j-elev-active">&mdash;</span>
+              </div>
+              <svg class="j-elev-svg" id="j-elev-svg" viewBox="0 0 600 62" preserveAspectRatio="none" aria-label="Interactive route elevation profile"></svg>
             </div>
           </div>
+
           <aside class="j-waypoints glass-card" id="j-waypoints"></aside>
         </div>
+        <p class="j-toast" id="j-toast" role="status" aria-live="polite"></p>
       </section>
 
       <!-- 04. Day-by-Day Interactive Itinerary -->
@@ -243,7 +282,7 @@
     </div>
   </dialog>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
   <script src="journey.js" defer></script>
 </body>
 </html>
