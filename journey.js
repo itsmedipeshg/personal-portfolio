@@ -960,17 +960,9 @@
 
         document.getElementById('map-3d-btn')?.addEventListener('click', () => {
           is3D = true;
-          document.getElementById('map-3d-btn').classList.add('active');
-          document.getElementById('map-2d-btn').classList.remove('active');
+          document.getElementById('map-3d-btn')?.classList.add('active');
           map.setTerrain({ source: 'terrain', exaggeration: 1.15 });
           goToStop(activeIdx);
-        });
-        document.getElementById('map-2d-btn')?.addEventListener('click', () => {
-          is3D = false;
-          document.getElementById('map-2d-btn').classList.add('active');
-          document.getElementById('map-3d-btn').classList.remove('active');
-          map.setTerrain(null);
-          map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
         });
         const setBase = (m) => {
           document.getElementById('map-sat-btn').classList.toggle('active', m === 'sat');

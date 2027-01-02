@@ -153,8 +153,8 @@ html[data-theme="warm"] .moon-wash {
 
 .moon-toggle {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(180, 206, 194, 0.24);
@@ -181,8 +181,8 @@ html[data-theme="warm"] .moon-wash {
 }
 
 .moon-svg {
-  width: 30px;
-  height: 30px;
+  width: 35px;
+  height: 35px;
   position: relative;
   z-index: 1;
   overflow: visible;
@@ -668,14 +668,14 @@ html[data-theme="warm"] .bird-flock {
   left: 0;
   right: 0;
   z-index: 100;
-  padding: 16px 0;
+  padding: 20px 0;
   transition: background-color 0.35s ease, backdrop-filter 0.35s ease, padding 0.35s ease, border-color 0.35s ease;
   border-bottom: 1px solid transparent;
 }
 
 .site-header.scrolled {
-  padding: 11px 0;
-  background: rgba(5, 10, 8, 0.82);
+  padding: 14px 0;
+  background: rgba(5, 10, 8, 0.86);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom-color: var(--border-subtle);
@@ -685,19 +685,19 @@ html[data-theme="warm"] .bird-flock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 22px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .brand-mark {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 66px;
+  height: 66px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
   background: rgba(10, 24, 18, 0.85);
@@ -714,13 +714,13 @@ html[data-theme="warm"] .bird-flock {
 
 .brand-mark svg,
 .brand-logo-svg {
-  width: 42px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
 }
 
 .brand-sep {
   width: 1px;
-  height: 30px;
+  height: 36px;
   background: rgba(161, 182, 169, 0.28);
   flex-shrink: 0;
 }
@@ -747,7 +747,7 @@ html[data-theme="warm"] .bird-flock {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2vw, 1.48rem);
+  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -775,7 +775,7 @@ html[data-theme="warm"] .bird-flock {
 
 .brand-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -787,11 +787,11 @@ html[data-theme="warm"] .bird-flock {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 34px;
 }
 
 .nav-link {
-  font-size: 1.02rem;
+  font-size: 1.24rem;
   font-weight: 500;
   color: var(--text-secondary);
   transition: color 0.25s ease;
@@ -803,7 +803,7 @@ html[data-theme="warm"] .bird-flock {
 
 .nav-idx {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   color: var(--amber);
   opacity: 0.78;
 }
@@ -814,9 +814,9 @@ html[data-theme="warm"] .bird-flock {
 }
 
 .nav-cta {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border-radius: 999px;
-  font-size: 0.96rem;
+  font-size: 1.16rem;
   font-weight: 600;
   background: rgba(224, 164, 88, 0.14);
   border: 1px solid var(--border-amber);
@@ -835,9 +835,9 @@ html[data-theme="warm"] .bird-flock {
   display: none;
   background: none;
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  width: 42px;
-  height: 42px;
+  border-radius: 12px;
+  width: 48px;
+  height: 48px;
   cursor: pointer;
   flex-direction: column;
   align-items: center;
@@ -2609,31 +2609,146 @@ html[data-theme="warm"] .bird-flock {
   color: var(--amber-bright);
 }
 
-/* Cozy Right-Corner Campfire Scene */
+/* Cozy Right-Corner Camping Tent + Campfire Diorama */
 .corner-camp {
   position: fixed;
-  right: 16px;
-  bottom: 58px;
-  width: 112px;
-  height: 60px;
-  pointer-events: none;
+  right: 14px;
+  bottom: 46px;
+  width: 260px;
+  height: 126px;
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 44;
   transition: opacity 0.35s ease;
 }
 
 .trekker-layer.is-hidden .corner-camp {
   opacity: 0;
+  pointer-events: none;
 }
 
 .camp-glow {
   position: absolute;
-  right: -12px;
+  left: 36px;
   bottom: -14px;
-  width: 140px;
-  height: 98px;
+  width: 170px;
+  height: 120px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 65% 65%, rgba(255, 168, 66, 0.42) 0%, rgba(232, 114, 42, 0.16) 44%, transparent 74%);
+  background: radial-gradient(ellipse at 44% 66%, rgba(255, 168, 66, 0.44) 0%, rgba(232, 114, 42, 0.18) 44%, transparent 74%);
   animation: campGlowPulse 2.1s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.camp-ground-bounce {
+  animation: campGlowPulse 1.6s ease-in-out infinite alternate;
+}
+
+.tent-interior-glow {
+  opacity: 0.25;
+  transition: opacity 0.6s ease;
+}
+.corner-camp[data-tent="open"] .tent-interior-glow {
+  opacity: 0.96;
+}
+.corner-camp[data-tent="sleeping"] .tent-interior-glow {
+  opacity: 0.78;
+  animation: tentLanternPulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes tentLanternPulse {
+  from { opacity: 0.56; }
+  to { opacity: 0.92; }
+}
+
+.tent-flap {
+  transform-box: fill-box;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+.tent-flap.flap-left { transform-origin: left center; }
+.tent-flap.flap-right { transform-origin: right center; }
+.corner-camp[data-tent="open"] .tent-flap.flap-left {
+  transform: scaleX(0.22) skewY(-8deg);
+  opacity: 0.92;
+}
+.corner-camp[data-tent="open"] .tent-flap.flap-right {
+  transform: scaleX(0.22) skewY(8deg);
+  opacity: 0.92;
+}
+
+.tent-zzz {
+  position: absolute;
+  right: 44px;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #ffe2a4;
+  text-shadow: 0 0 8px rgba(255, 196, 102, 0.85);
+}
+.corner-camp[data-tent="sleeping"] .tent-zzz {
+  opacity: 1;
+}
+.tent-zzz span {
+  font-size: 0.68rem;
+  animation: zzzFloat 2.6s ease-in-out infinite;
+}
+.tent-zzz span:nth-child(2) { font-size: 0.82rem; animation-delay: 0.7s; margin-left: 10px; }
+.tent-zzz span:nth-child(3) { font-size: 0.6rem; animation-delay: 1.4s; margin-left: -4px; }
+@keyframes zzzFloat {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-22px) translateX(6px) scale(1.1); }
+}
+
+.camp-svg .smoke {
+  animation: smokeRise 4.2s ease-in-out infinite;
+  opacity: 0;
+}
+.camp-svg .smoke.s2 { animation-delay: 1.9s; }
+@keyframes smokeRise {
+  0% { opacity: 0; transform: translateY(8px) scaleX(0.9); }
+  30% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-22px) translateX(5px) scaleX(1.25); }
+}
+
+/* Action-driven realistic posture + warm firelight rim on Dipesh's real video */
+.trekker-actor {
+  z-index: 46;
+}
+.trekker-actor[data-action="sit_fire"] .tk-rig {
+  transform: translateY(12px) scaleY(0.84);
+  filter: drop-shadow(3px -1px 8px rgba(255, 152, 54, 0.68)) brightness(1.06) saturate(1.08);
+  animation: campFireBreathe 3.2s ease-in-out infinite;
+}
+.trekker-actor[data-action="walk_fire"] .tk-rig,
+.trekker-actor[data-action="walk_around"] .tk-rig,
+.trekker-actor[data-action="exit_tent"] .tk-rig,
+.trekker-actor[data-action="enter_tent"] .tk-rig {
+  filter: drop-shadow(2px 0 6px rgba(255, 174, 88, 0.42));
+}
+.trekker-actor[data-action="exercise"] .tk-rig {
+  filter: drop-shadow(0 0 10px rgba(110, 212, 156, 0.55));
+  animation: campExerciseMove 1.15s ease-in-out infinite;
+}
+.trekker-actor .tk-rig {
+  transform-origin: center bottom;
+  transition: transform 0.55s ease, filter 0.45s ease;
+}
+@keyframes campFireBreathe {
+  0%, 100% { transform: translateY(12px) scaleY(0.84); }
+  50% { transform: translateY(10.5px) scaleY(0.855); }
+}
+@keyframes campExerciseMove {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(8px) scale(1.05, 0.91); }
+  50% { transform: translateY(-7px) scale(0.96, 1.05); }
+  75% { transform: translateY(6px) scale(1.04, 0.93); }
 }
 
 @keyframes campGlowPulse {
@@ -3278,20 +3393,26 @@ html[data-theme="warm"] .trekker-beam {
 
 @media (max-width: 760px) {
   .trekker-actor {
-    width: 52px;
-    height: 92px;
+    width: 48px;
+    height: 86px;
   }
 
   .corner-camp {
-    right: 8px;
-    bottom: 46px;
-    width: 82px;
-    height: 44px;
+    right: 6px;
+    bottom: 42px;
+    width: 186px;
+    height: 90px;
+  }
+
+  .camp-glow {
+    left: 20px;
+    width: 120px;
+    height: 84px;
   }
 
   .trekker-shadow {
-    width: 38px;
-    height: 8px;
+    width: 34px;
+    height: 7px;
   }
 
   .trekker-mode-pill {
@@ -3299,9 +3420,9 @@ html[data-theme="warm"] .trekker-beam {
   }
 
   .trekker-bubble {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     padding: 6px 10px;
-    max-width: 170px;
+    max-width: 175px;
     white-space: normal;
     text-align: center;
   }
@@ -3314,10 +3435,10 @@ html[data-theme="warm"] .trekker-beam {
   }
 
   .trekker-toggle {
-    bottom: 12px;
-    right: 12px;
-    font-size: 0.6rem;
-    padding: 5px 10px;
+    bottom: 10px;
+    right: 10px;
+    font-size: 0.66rem;
+    padding: 6px 12px;
   }
 }
 
@@ -3358,7 +3479,7 @@ html[data-theme="warm"] .trekker-beam {
   position: fixed;
   right: 22px;
   left: auto;
-  top: 84px;
+  top: 116px;
   bottom: auto;
   transform: translateY(-210%) scale(0.92);
   z-index: 90;
@@ -3585,7 +3706,7 @@ html[data-theme="warm"] .trekker-beam {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .compass-toast {
-    top: 84px;
+    top: 98px;
     bottom: auto;
     left: 12px;
     right: 12px;
@@ -3766,6 +3887,12 @@ html[data-theme="warm"] .trekker-beam {
   }
 }
 
+@media (max-width: 1180px) {
+  .nav-menu { gap: 22px; }
+  .nav-link { font-size: 1.12rem; }
+  .nav-cta { font-size: 1.04rem; padding: 10px 18px; }
+}
+
 @media (max-width: 960px) {
   .nav-toggle {
     display: flex;
@@ -3773,12 +3900,12 @@ html[data-theme="warm"] .trekker-beam {
 
   .nav-menu {
     position: fixed;
-    top: 70px;
+    top: 98px;
     left: 16px;
     right: 16px;
-    padding: 20px;
+    padding: 20px 22px;
     border-radius: var(--radius-md);
-    background: rgba(7, 15, 11, 0.96);
+    background: rgba(7, 15, 11, 0.97);
     border: 1px solid var(--border-subtle);
     flex-direction: column;
     align-items: stretch;
@@ -3789,6 +3916,12 @@ html[data-theme="warm"] .trekker-beam {
     pointer-events: none;
     transform: translateY(-10px);
     transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
+  }
+
+  .nav-menu .nav-link {
+    font-size: 1.2rem;
+    padding: 10px 4px;
+    border-bottom: 1px solid rgba(161, 182, 169, 0.14);
   }
 
   .nav-menu.open {
@@ -3823,7 +3956,13 @@ html[data-theme="warm"] .trekker-beam {
   }
 
   .hero {
-    padding: 92px 0 116px;
+    padding: 118px 0 116px;
+  }
+  .section-desc,
+  .story-summary,
+  .contact-lead {
+    font-size: 1rem;
+    line-height: 1.66;
   }
 
   .eyebrow {
@@ -4110,19 +4249,38 @@ html[data-theme="warm"] .journey-plate {
     gap: 10px;
   }
   .brand-mark {
-    width: 44px;
-    height: 44px;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
   }
   .brand-mark svg,
   .brand-logo-svg {
-    width: 34px;
-    height: 34px;
+    width: 39px;
+    height: 39px;
   }
   .brand-sep {
     display: none;
   }
   .brand-name {
-    font-size: 1.16rem;
+    font-size: 1.32rem;
+  }
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+  .moon-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .moon-svg {
+    width: 30px;
+    height: 30px;
+  }
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .nav-menu {
+    top: 86px;
   }
 }
 

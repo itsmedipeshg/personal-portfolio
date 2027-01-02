@@ -46,6 +46,7 @@ body {
   line-height: 1.65;
   background: var(--paper);
   color: var(--ink);
+  overflow-x: clip;
 }
 
 img {
@@ -117,19 +118,19 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  min-height: 84px;
+  min-height: 105px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
 .brand img {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   transition: transform 0.3s ease;
 }
 
@@ -139,7 +140,7 @@ code {
 
 .brand-sep {
   width: 1px;
-  height: 24px;
+  height: 30px;
   background: var(--rule-strong);
   opacity: 0.9;
   flex-shrink: 0;
@@ -147,7 +148,7 @@ code {
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: clamp(1.32rem, 2.2vw, 1.62rem);
+  font-size: clamp(1.62rem, 2.75vw, 2.02rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.025em;
@@ -182,15 +183,15 @@ code {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 34px;
 }
 
 .nav-link {
-  font-size: 1.02rem;
+  font-size: 1.24rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink-soft);
-  padding: 8px 0;
+  padding: 10px 0;
   border-bottom: 2px solid transparent;
   transition: color 0.18s ease, border-color 0.18s ease;
   white-space: nowrap;
@@ -208,12 +209,12 @@ code {
 .nav-link-space {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 9px;
+  padding: 11px 22px;
   border-radius: 999px;
   border: 1px solid var(--rule-strong);
   color: var(--ink);
-  font-size: 0.96rem;
+  font-size: 1.16rem;
   font-weight: 500;
 }
 
@@ -236,8 +237,8 @@ code {
 
 .nav-toggle {
   display: none;
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border: 1px solid var(--rule-strong);
   background: transparent;
   border-radius: var(--radius);
@@ -1042,18 +1043,24 @@ code {
 
   .nav-menu {
     position: fixed;
-    top: 84px;
+    top: 105px;
     left: 16px;
     right: 16px;
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 8px;
-    padding: 18px 20px;
+    border-radius: 10px;
+    padding: 20px 22px;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    box-shadow: 0 18px 40px rgba(23, 27, 24, 0.12);
+    gap: 14px;
+    box-shadow: 0 18px 40px rgba(23, 27, 24, 0.14);
     display: none;
+  }
+
+  .nav-menu .nav-link {
+    font-size: 1.18rem;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--rule);
   }
 
   .nav-menu.open {
@@ -1062,6 +1069,7 @@ code {
 
   .nav-link-space {
     justify-content: center;
+    padding: 13px 20px;
   }
 }
 
@@ -1069,24 +1077,34 @@ code {
   .container {
     width: calc(100% - 28px);
   }
+  .nav-wrap {
+    min-height: 94px;
+  }
+  .nav-menu {
+    top: 94px;
+  }
   .brand {
-    gap: 10px;
+    gap: 11px;
   }
   .brand img {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
   .brand-sep {
-    height: 20px;
+    height: 24px;
   }
   .brand-name {
-    font-size: 1.24rem;
+    font-size: 1.46rem;
+  }
+  p, li {
+    font-size: 1rem;
+    line-height: 1.7;
   }
   .form-box,
   .detail-inner {
-    padding: 20px;
+    padding: 22px 18px;
   }
   .space-banner {
-    padding: 22px;
+    padding: 22px 18px;
   }
 }

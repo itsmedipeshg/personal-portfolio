@@ -822,29 +822,94 @@
       Hide Hiker
     </button>
 
-    <!-- Cozy Bottom-Right Campfire Scene (where Dipesh relaxes most of the time) -->
-    <div class="corner-camp" id="corner-camp" aria-hidden="true">
+    <!-- Cozy Bottom-Right Camping Tent + Firewood + Campfire Diorama (Dipesh lives strictly here!) -->
+    <div class="corner-camp" id="corner-camp" data-tent="closed" aria-hidden="true">
       <div class="camp-glow"></div>
-      <svg class="camp-svg" viewBox="0 0 110 58" fill="none">
-        <!-- Mossy sitting log slightly left of flame -->
-        <rect x="4" y="40" width="38" height="12" rx="6" fill="#4f301a" stroke="#231309" stroke-width="1.2" />
-        <ellipse cx="8" cy="46" rx="3.8" ry="5.5" fill="#7c5030" stroke="#231309" stroke-width="1" />
-        <ellipse cx="8" cy="46" rx="1.6" ry="2.6" fill="#4f301a" />
-        <!-- Campfire stones -->
-        <ellipse cx="64" cy="51" rx="5.5" ry="2.8" fill="#3a4540" />
-        <ellipse cx="88" cy="51" rx="5.5" ry="2.8" fill="#3a4540" />
-        <ellipse cx="76" cy="53" rx="6.5" ry="2.8" fill="#28322e" />
-        <!-- Crossed wood logs -->
-        <rect x="61" y="44" width="30" height="4.8" rx="2.4" fill="#5b351b" transform="rotate(-13 76 46)" />
-        <rect x="61" y="44" width="30" height="4.8" rx="2.4" fill="#3e2210" transform="rotate(13 76 46)" />
-        <!-- Flickering flames -->
-        <path class="flame flame-outer" d="M76 16 C86 28, 88 41, 76 47 C64 41, 66 28, 76 16 Z" fill="#e8792c" />
-        <path class="flame flame-mid" d="M76 24 C83 32, 84 41, 76 46 C68 41, 69 32, 76 24 Z" fill="#ffaa3d" />
-        <path class="flame flame-inner" d="M76 31 C80 37, 81 42, 76 45 C71 42, 72 37, 76 31 Z" fill="#fff099" />
+      <div class="tent-zzz" id="tent-zzz"><span>z</span><span>Z</span><span>z</span></div>
+      <svg class="camp-svg" viewBox="0 0 260 126" fill="none">
+        <defs>
+          <radialGradient id="tentGlowGrad" cx="50%" cy="62%" r="60%">
+            <stop offset="0%" stop-color="#ffdc88" stop-opacity="0.96"/>
+            <stop offset="55%" stop-color="#ea9a3d" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#5c2d10" stop-opacity="0.1"/>
+          </radialGradient>
+          <linearGradient id="tentFlyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3c6e54"/>
+            <stop offset="55%" stop-color="#274a38"/>
+            <stop offset="100%" stop-color="#172d22"/>
+          </linearGradient>
+          <linearGradient id="tentSideGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2d5742"/>
+            <stop offset="100%" stop-color="#12241b"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Ground clearing shadow pad -->
+        <ellipse cx="132" cy="112" rx="122" ry="12" fill="rgba(4, 10, 7, 0.65)" />
+        <ellipse cx="96" cy="110" rx="54" ry="8" fill="rgba(255, 166, 66, 0.14)" class="camp-ground-bounce" />
+
+        <!-- Small pine silhouettes behind camp for mountain depth -->
+        <path d="M142 96 L151 66 L160 96 Z" fill="#102119" opacity="0.88" />
+        <path d="M146 80 L151 54 L156 80 Z" fill="#13291f" opacity="0.9" />
+        <path d="M238 96 L246 68 L254 96 Z" fill="#0f1f18" opacity="0.85" />
+
+        <!-- Mossy sitting log (left of campfire) -->
+        <rect x="10" y="96" width="46" height="14" rx="7" fill="#52321b" stroke="#241309" stroke-width="1.3" />
+        <ellipse cx="15" cy="103" rx="4.5" ry="6.6" fill="#825331" stroke="#241309" stroke-width="1" />
+        <ellipse cx="15" cy="103" rx="1.9" ry="3.2" fill="#4f301a" />
+        <path d="M26 96 C32 94, 42 95, 48 97" stroke="#2f5d42" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
+
+        <!-- Soft campfire smoke wisps -->
+        <path class="smoke s1" d="M96 64 C92 50, 101 38, 95 22" stroke="rgba(215, 226, 220, 0.18)" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path class="smoke s2" d="M100 60 C106 46, 94 34, 102 18" stroke="rgba(215, 226, 220, 0.14)" stroke-width="3" stroke-linecap="round" fill="none" />
+
+        <!-- Campfire stone ring & crossed wood logs -->
+        <ellipse cx="78" cy="108" rx="6.5" ry="3.4" fill="#3a4540" />
+        <ellipse cx="114" cy="108" rx="6.5" ry="3.4" fill="#38443f" />
+        <ellipse cx="96" cy="111" rx="8" ry="3.6" fill="#2a3430" />
+        <ellipse cx="86" cy="105" rx="4.6" ry="2.6" fill="#43504a" />
+        <ellipse cx="106" cy="105" rx="4.6" ry="2.6" fill="#43504a" />
+        <rect x="78" y="99" width="36" height="5.5" rx="2.7" fill="#5e361c" transform="rotate(-14 96 102)" />
+        <rect x="78" y="99" width="36" height="5.5" rx="2.7" fill="#3f2311" transform="rotate(14 96 102)" />
+
+        <!-- Flickering layered flames -->
+        <path class="flame flame-outer" d="M96 62 C110 78, 113 96, 96 104 C79 96, 82 78, 96 62 Z" fill="#e87424" />
+        <path class="flame flame-mid" d="M96 72 C105 84, 107 96, 96 102 C85 96, 87 84, 96 72 Z" fill="#ffad3d" />
+        <path class="flame flame-inner" d="M96 82 C101 90, 102 96, 96 101 C90 96, 91 90, 96 82 Z" fill="#fff2a6" />
+
         <!-- Rising glowing embers -->
-        <circle class="ember e1" cx="71" cy="14" r="1.7" fill="#ffd27a" />
-        <circle class="ember e2" cx="81" cy="12" r="1.4" fill="#ff9642" />
-        <circle class="ember e3" cx="76" cy="7" r="1.1" fill="#ffe7a8" />
+        <circle class="ember e1" cx="90" cy="58" r="1.9" fill="#ffd27a" />
+        <circle class="ember e2" cx="103" cy="55" r="1.5" fill="#ff9642" />
+        <circle class="ember e3" cx="96" cy="48" r="1.3" fill="#ffe9ad" />
+
+        <!-- Alpine Dome Camping Tent (Right Side) -->
+        <g class="camp-tent">
+          <!-- Guy lines & stakes -->
+          <line x1="158" y1="68" x2="144" y2="108" stroke="rgba(218, 226, 220, 0.42)" stroke-width="1" stroke-dasharray="2 2" />
+          <line x1="234" y1="68" x2="250" y2="108" stroke="rgba(218, 226, 220, 0.42)" stroke-width="1" stroke-dasharray="2 2" />
+          <rect x="142" y="106" width="3" height="5" rx="1" fill="#c99957" />
+          <rect x="249" y="106" width="3" height="5" rx="1" fill="#c99957" />
+
+          <!-- Tent main rainfly dome -->
+          <path d="M150 107 C154 64, 174 44, 198 44 C222 44, 240 64, 244 107 Z" fill="url(#tentFlyGrad)" stroke="#0d1e16" stroke-width="1.4" />
+          <!-- Side ridge panel -->
+          <path d="M198 44 C212 52, 220 74, 222 107 L244 107 C240 64, 222 44, 198 44 Z" fill="url(#tentSideGrad)" opacity="0.88" />
+          <!-- Amber ridge seam stripe -->
+          <path d="M152 107 C158 67, 177 45, 198 44 C213 51, 219 73, 221 107" stroke="#d89d54" stroke-width="1.8" opacity="0.72" fill="none" />
+
+          <!-- Glowing warm tent doorway interior -->
+          <path class="tent-interior" d="M170 107 C173 82, 181 66, 190 66 C199 66, 207 82, 210 107 Z" fill="#18120c" />
+          <path class="tent-interior-glow" d="M172 107 C175 84, 182 69, 190 69 C198 69, 205 84, 208 107 Z" fill="url(#tentGlowGrad)" />
+
+          <!-- Animated zippered door flaps (open when Dipesh enters/exits) -->
+          <path class="tent-flap flap-left" d="M170 107 C173 82, 181 66, 190 66 L190 107 Z" fill="#2c5640" stroke="#0d1e16" stroke-width="1" />
+          <path class="tent-flap flap-right" d="M210 107 C207 82, 199 66, 190 66 L190 107 Z" fill="#214231" stroke="#0d1e16" stroke-width="1" />
+
+          <!-- Tent floor tarp edge & small backpack resting beside tent -->
+          <rect x="148" y="106" width="98" height="4" rx="2" fill="#141e19" />
+          <rect x="234" y="92" width="14" height="17" rx="4" fill="#9a5c2c" stroke="#241308" stroke-width="1.1" />
+          <rect x="236" y="89" width="10" height="4" rx="2" fill="#d89d54" />
+        </g>
       </svg>
     </div>
 
